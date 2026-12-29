@@ -125,7 +125,8 @@
       color: #0f172a !important;
     }
     body.light-mode input,
-    body.light-mode select {
+    body.light-mode select,
+    body.light-mode textarea {
       background-color: #ffffff !important;
       color: #0f172a !important;
       border-color: #cbd5e1 !important;
@@ -417,6 +418,9 @@
           </div>
           <button id="btnRerunOnboarding" type="button" class="w-full py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 text-[11px] font-semibold transition">
             Re-run Opening Questions
+          </button>
+          <button id="btnOpenBugReport" type="button" class="w-full py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/35 text-rose-300 text-[11px] font-bold flex items-center justify-center gap-1.5 transition active:scale-[0.98]">
+            <span>🐛</span><span>Report a Bug</span>
           </button>
         </div>
       </div>
@@ -1416,10 +1420,68 @@
       </div>
     </div>
 
+    <!-- Report a Bug Modal -->
+    <div id="bugReportModal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm p-0 sm:p-4">
+      <div class="w-full max-w-md bg-[#111827] border border-rose-500/40 rounded-t-3xl sm:rounded-3xl p-5 max-h-[88vh] flex flex-col shadow-2xl space-y-3.5">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <span class="text-[10px] font-bold uppercase tracking-wider text-rose-400">MacroFlow Feedback</span>
+            <h2 class="text-base font-extrabold text-white">Report a Bug</h2>
+            <p class="text-[11px] text-slate-400 mt-0.5">Describe what happened and send it right over.</p>
+          </div>
+          <button type="button" onclick="closeBugReportModal()" class="p-1.5 rounded-xl bg-slate-800 text-slate-300 hover:text-white shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+            </svg>
+          </button>
+        </div>
+
+        <div class="overflow-y-auto space-y-3 pr-0.5 flex-1">
+          <div>
+            <label for="bugArea" class="block text-[10px] text-slate-400 font-semibold mb-1 uppercase tracking-wide">Where did it happen?</label>
+            <select id="bugArea" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs font-bold text-white focus:outline-none focus:border-rose-400">
+              <option value="Meals / Today's Plan">Meals / Today's Plan</option>
+              <option value="Drive-Thru Rescue">Drive-Thru Rescue</option>
+              <option value="Track / Food Search">Track / Food Search</option>
+              <option value="AI Scan / Barcode Scanner">AI Scan / Barcode Scanner</option>
+              <option value="Weight Graph / Check-In">Weight Graph / Check-In</option>
+              <option value="Hydration Tracker">Hydration Tracker</option>
+              <option value="Profile / Settings">Profile / Settings</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+          <div>
+            <label for="bugDetails" class="block text-[10px] text-slate-400 font-semibold mb-1 uppercase tracking-wide">What went wrong?</label>
+            <textarea id="bugDetails" rows="4" placeholder="e.g., Tapped a button and nothing happened, numbers looked off, screen cut off..." class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-rose-400 resize-none"></textarea>
+          </div>
+          <label class="flex items-center gap-2 bg-slate-900/70 border border-slate-800 rounded-xl px-3 py-2 cursor-pointer">
+            <input id="bugIncludeDevice" type="checkbox" checked class="w-4 h-4 accent-emerald-500 rounded" />
+            <span class="text-[11px] font-semibold text-slate-300">Include app &amp; screen info <span class="text-slate-500 font-normal">(helps fix it faster)</span></span>
+          </label>
+        </div>
+
+        <div class="space-y-2 shrink-0 pt-1">
+          <button type="button" onclick="sendBugReport('share')" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs transition active:scale-[0.98]">
+            💬 Send via Text / Share
+          </button>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" onclick="sendBugReport('email')" class="py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-bold text-xs transition active:scale-95">
+              ✉️ Email
+            </button>
+            <button type="button" onclick="sendBugReport('copy')" class="py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-bold text-xs transition active:scale-95">
+              📋 Copy Text
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
   </div>
 
   <script>
     const STORAGE_KEY = "macroflow_state_v1";
+    const BUG_REPORT_EMAIL = ""; // Optional: put your email here (e.g. "you@gmail.com")
+    const BUG_REPORT_PHONE = ""; // Optional: put your phone number here for SMS (e.g. "5551234567")
     const SLOT_WEIGHTS = { Breakfast: 0.25, Lunch: 0.30, Dinner: 0.35, Snack: 0.10 };
     const SLOT_COLORS = {
       Breakfast: {
@@ -4990,6 +5052,94 @@
         const panel = document.getElementById("setupPanel");
         if (panel) panel.classList.add("hidden");
         openOnboarding();
+      });
+    }
+    window.openBugReportModal = function() {
+      const panel = document.getElementById("setupPanel");
+      if (panel) panel.classList.add("hidden");
+      const areaEl = document.getElementById("bugArea");
+      if (areaEl) {
+        const tabMap = {
+          plan: "Meals / Today's Plan",
+          rescue: "Drive-Thru Rescue",
+          track: "Track / Food Search",
+          graph: "Weight Graph / Check-In"
+        };
+        if (tabMap[state.activeTab]) areaEl.value = tabMap[state.activeTab];
+      }
+      const detailsEl = document.getElementById("bugDetails");
+      if (detailsEl) detailsEl.value = "";
+      const modal = document.getElementById("bugReportModal");
+      if (modal) modal.classList.remove("hidden");
+    };
+    window.closeBugReportModal = function() {
+      const modal = document.getElementById("bugReportModal");
+      if (modal) modal.classList.add("hidden");
+    };
+    window.buildBugReportText = function() {
+      const area = document.getElementById("bugArea")?.value || "Other";
+      const details = (document.getElementById("bugDetails")?.value || "").trim();
+      const includeDevice = !!document.getElementById("bugIncludeDevice")?.checked;
+      let text = `MacroFlow Bug Report\nArea: ${area}\nWhat happened: ${details || "(No description entered)"}`;
+      if (includeDevice) {
+        text += `\n\n--- App Info ---\nTab: ${state.activeTab || "plan"} | Theme: ${state.theme || "dark"} | Diet: ${state.profile?.dietStyle || "balanced"} | Units: ${state.profile?.units || "imperial"}\nScreen: ${window.innerWidth}x${window.innerHeight} | Date: ${new Date().toLocaleString()}`;
+      }
+      return text;
+    };
+    window.sendBugReport = async function(method) {
+      const details = (document.getElementById("bugDetails")?.value || "").trim();
+      if (!details) {
+        showToast("Please describe what went wrong first.");
+        return;
+      }
+      const reportText = window.buildBugReportText();
+      if (method === "copy") {
+        try {
+          await navigator.clipboard.writeText(reportText);
+          showToast("Bug report copied! Paste it in a text to send.");
+        } catch (e) {
+          const ta = document.createElement("textarea");
+          ta.value = reportText;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          document.body.removeChild(ta);
+          showToast("Bug report copied!");
+        }
+        window.closeBugReportModal();
+        return;
+      }
+      if (method === "email") {
+        const subject = encodeURIComponent("MacroFlow Bug Report");
+        const body = encodeURIComponent(reportText);
+        window.location.href = `mailto:${BUG_REPORT_EMAIL}?subject=${subject}&body=${body}`;
+        window.closeBugReportModal();
+        return;
+      }
+      // Share / Text (uses iOS native Share Sheet if available, else SMS app)
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: "MacroFlow Bug Report", text: reportText });
+          window.closeBugReportModal();
+          showToast("Thanks for reporting the bug!");
+          return;
+        } catch (e) {
+          if (e && e.name === "AbortError") return;
+        }
+      }
+      const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+      const sep = isIOS ? "&" : "?";
+      window.location.href = `sms:${BUG_REPORT_PHONE}${sep}body=${encodeURIComponent(reportText)}`;
+      window.closeBugReportModal();
+    };
+    const btnOpenBugReport = document.getElementById("btnOpenBugReport");
+    if (btnOpenBugReport) {
+      btnOpenBugReport.addEventListener("click", () => window.openBugReportModal());
+    }
+    const bugReportModalEl = document.getElementById("bugReportModal");
+    if (bugReportModalEl) {
+      bugReportModalEl.addEventListener("click", (e) => {
+        if (e.target.id === "bugReportModal") window.closeBugReportModal();
       });
     }
     const handleWeightLog = (inputId) => {
