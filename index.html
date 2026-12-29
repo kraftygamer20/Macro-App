@@ -724,9 +724,15 @@
             <p class="text-[11px] text-slate-400 mt-0.5">Can't find it in the database? Enter custom macros below.</p>
           </div>
           <form id="manualLogForm" class="space-y-2.5">
-            <div>
-              <label class="block text-[10px] text-slate-400 font-semibold mb-1 uppercase tracking-wide">Food Name</label>
-              <input id="manName" type="text" placeholder="e.g., Homemade chili bowl" required class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-500" />
+            <div class="grid grid-cols-3 gap-2">
+              <div class="col-span-2">
+                <label class="block text-[10px] text-slate-400 font-semibold mb-1 uppercase tracking-wide">Food Name</label>
+                <input id="manName" type="text" placeholder="e.g., Homemade chili bowl" required class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-500" />
+              </div>
+              <div>
+                <label class="block text-[10px] text-slate-400 font-semibold mb-1 uppercase tracking-wide">Serving</label>
+                <input id="manServing" type="text" placeholder="1 serving" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-2 text-xs text-white focus:outline-none focus:border-emerald-500" />
+              </div>
             </div>
             <div class="grid grid-cols-4 gap-2">
               <div>
@@ -735,17 +741,21 @@
               </div>
               <div>
                 <label class="block text-[10px] text-blue-400 font-semibold mb-1">Prot (g)</label>
-                <input id="manPro" type="number" placeholder="0" min="0" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-2 py-2 text-xs font-bold text-white focus:outline-none focus:border-blue-500" />
+                <input id="manPro" type="number" placeholder="0" min="0" step="0.1" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-2 py-2 text-xs font-bold text-white focus:outline-none focus:border-blue-500" />
               </div>
               <div>
                 <label class="block text-[10px] text-amber-400 font-semibold mb-1">Carbs (g)</label>
-                <input id="manCarb" type="number" placeholder="0" min="0" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-2 py-2 text-xs font-bold text-white focus:outline-none focus:border-amber-500" />
+                <input id="manCarb" type="number" placeholder="0" min="0" step="0.1" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-2 py-2 text-xs font-bold text-white focus:outline-none focus:border-amber-500" />
               </div>
               <div>
                 <label class="block text-[10px] text-rose-400 font-semibold mb-1">Fat (g)</label>
-                <input id="manFat" type="number" placeholder="0" min="0" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-2 py-2 text-xs font-bold text-white focus:outline-none focus:border-rose-500" />
+                <input id="manFat" type="number" placeholder="0" min="0" step="0.1" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-2 py-2 text-xs font-bold text-white focus:outline-none focus:border-rose-500" />
               </div>
             </div>
+            <label class="flex items-center gap-2 bg-slate-900/70 border border-slate-800 rounded-xl px-3 py-2 cursor-pointer">
+              <input id="manSaveFood" type="checkbox" checked class="w-4 h-4 accent-emerald-500 rounded" />
+              <span class="text-[11px] font-semibold text-slate-200">Save to <span class="text-sky-300">Saved Foods</span> <span class="text-slate-400 font-normal">(this device only)</span></span>
+            </label>
             <button type="submit" class="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-emerald-400 font-bold text-xs transition active:scale-[0.98]">
               + Add Custom Entry
             </button>
@@ -1178,7 +1188,6 @@
         <div class="p-4 border-b border-slate-800 space-y-2 shrink-0">
           <div class="flex items-center justify-between gap-2">
             <span id="onbStepLabel" class="text-[10px] font-bold uppercase tracking-wider text-emerald-400">Question 1 of 5</span>
-            <button id="onbBtnRandom" type="button" class="text-[11px] font-bold text-amber-300 bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/35 px-2.5 py-1 rounded-lg transition active:scale-95">🎲 Random</button>
           </div>
           <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
             <div id="onbProgressBar" class="h-full bg-emerald-400 rounded-full transition-all duration-300" style="width: 20%"></div>
@@ -1435,8 +1444,12 @@
       }
     };
     const EXCLUSION_OPTIONS = ["Dairy", "Eggs", "Gluten", "Nuts", "Tree Nuts", "Soy", "Seafood", "Poultry", "Red Meat"];
-    const CHAIN_OPTIONS = ["Chipotle", "Chick-fil-A", "Taco Bell", "McDonald's", "Subway"];
-    const FOOD_CATEGORIES = ["All", "Meals", "Protein", "Carbs", "Fats", "Snacks"];
+    const CHAIN_OPTIONS = [
+      "Chipotle", "Chick-fil-A", "Taco Bell", "McDonald's", "Subway",
+      "Wendy's", "Panda Express", "Starbucks", "Panera Bread", "Burger King",
+      "Popeyes", "Jimmy John's", "Raising Cane's", "Dunkin'", "Qdoba"
+    ];
+    const FOOD_CATEGORIES = ["All", "Meals", "Protein", "Carbs", "Produce", "Dairy", "Fats", "Snacks", "Drinks", "Condiments"];
     const GROCERY_STARTER_PACKS = [
       { id: "lean", name: "High-Volume & Lean", desc: "Chicken Breast, Egg Whites, Greek Yogurt, Potatoes, Broccoli, Berries, Spinach", items: ["Chicken Breast", "Egg Whites", "Greek Yogurt", "Potatoes", "Broccoli", "Berries", "Spinach"] },
       { id: "nocook", name: "No-Cook & Grab-and-Go", desc: "Greek Yogurt, Whey Protein, Tortillas, Banana, Berries, Peanut Butter, Almonds", items: ["Greek Yogurt", "Whey Protein", "Tortillas", "Banana", "Berries", "Peanut Butter", "Almonds"] },
@@ -1473,7 +1486,14 @@
         { id: "b23", name: "Vegan Black Bean Avocado Wrap", portion: "1/2 cup black beans + 1/4 avocado + 1 tortilla + spinach", cal: 345, p: 12, c: 48, f: 11, tags: ["Gluten"], items: ["Black Beans", "Avocado", "Tortillas", "Spinach"] },
         { id: "b24", name: "Banana Whey Breakfast Shake", portion: "1.5 scoops whey + 1 banana + 1 tbsp PB", cal: 385, p: 40, c: 33, f: 10, tags: ["Dairy", "Nuts"], items: ["Whey Protein", "Banana", "Peanut Butter"] },
         { id: "b25", name: "Lean Beef & Potato Hash", portion: "4 oz lean beef + 6 oz potatoes + 1/2 cup egg whites", cal: 410, p: 41, c: 34, f: 12, tags: ["Red Meat", "Eggs"], items: ["Lean Beef", "Potatoes", "Egg Whites"] },
-        { id: "b26", name: "Tofu Spinach Breakfast Burrito", portion: "180g tofu + 1 cup spinach + 1 tortilla + 1/4 avocado", cal: 410, p: 24, c: 34, f: 19, tags: ["Soy", "Gluten"], items: ["Tofu", "Spinach", "Tortillas", "Avocado"] }
+        { id: "b26", name: "Tofu Spinach Breakfast Burrito", portion: "180g tofu + 1 cup spinach + 1 tortilla + 1/4 avocado", cal: 410, p: 24, c: 34, f: 19, tags: ["Soy", "Gluten"], items: ["Tofu", "Spinach", "Tortillas", "Avocado"] },
+        { id: "b27", name: "Breakfast Pizza (Tortilla Crust)", portion: "1 tortilla + 2 eggs + 1/2 cup egg whites + spinach", cal: 370, p: 34, c: 26, f: 13, tags: ["Eggs", "Gluten"], items: ["Tortillas", "Eggs", "Egg Whites", "Spinach"] },
+        { id: "b28", name: "Anabolic French Toast", portion: "2 slices toast + 1/2 cup egg whites + 1/2 cup berries", cal: 295, p: 22, c: 42, f: 3, tags: ["Eggs", "Gluten"], items: ["Whole Wheat Bread", "Egg Whites", "Berries"] },
+        { id: "b29", name: "Loaded Breakfast Smash Burger", portion: "4 oz lean beef + 1 egg + 1 slice toast", cal: 390, p: 37, c: 15, f: 19, tags: ["Red Meat", "Eggs", "Gluten"], items: ["Lean Beef", "Eggs", "Whole Wheat Bread"] },
+        { id: "b30", name: "Peanut Butter Banana French Toast", portion: "2 slices toast + 1/2 cup egg whites + 1 tbsp PB + 1/2 banana", cal: 415, p: 26, c: 49, f: 11, tags: ["Eggs", "Gluten", "Nuts"], items: ["Whole Wheat Bread", "Egg Whites", "Peanut Butter", "Banana"] },
+        { id: "b31", name: "Bacon-Style Turkey Breakfast Quesadilla", portion: "4 oz ground turkey + 2 eggs + 1 tortilla", cal: 430, p: 38, c: 26, f: 19, tags: ["Poultry", "Eggs", "Gluten"], items: ["Ground Turkey", "Eggs", "Tortillas"] },
+        { id: "b32", name: "Protein Chocolate Chip Pancakes", portion: "1/2 cup oats + 1 scoop whey + 1/4 cup egg whites + 1/2 banana", cal: 350, p: 33, c: 40, f: 5, tags: ["Dairy", "Eggs", "Gluten"], items: ["Oats", "Whey Protein", "Egg Whites", "Banana"] },
+        { id: "b33", name: "Egg & Avocado Breakfast Tacos", portion: "2 eggs + 1/2 cup egg whites + 2 tortillas + 1/4 avocado", cal: 440, p: 30, c: 46, f: 15, tags: ["Eggs", "Gluten"], items: ["Eggs", "Egg Whites", "Tortillas", "Avocado"] }
       ],
       Lunch: [
         { id: "l1", name: "Grilled Chicken Rice Bowl", portion: "6 oz chicken breast + 1 cup rice + broccoli", cal: 460, p: 46, c: 48, f: 8, tags: ["Poultry"], items: ["Chicken Breast", "Rice", "Broccoli"] },
@@ -1502,7 +1522,15 @@
         { id: "l24", name: "Tofu & Black Bean Wrap", portion: "150g tofu + 1/2 cup black beans + 1 tortilla + spinach", cal: 415, p: 25, c: 52, f: 11, tags: ["Soy", "Gluten"], items: ["Tofu", "Black Beans", "Tortillas", "Spinach"] },
         { id: "l25", name: "Chicken & Potato Lunch Box", portion: "6 oz chicken breast + 7 oz potatoes + 1/4 avocado", cal: 475, p: 46, c: 38, f: 14, tags: ["Poultry"], items: ["Chicken Breast", "Potatoes", "Avocado"] },
         { id: "l26", name: "Lean Beef & Black Bean Bowl", portion: "5 oz lean beef + 3/4 cup black beans + spinach", cal: 450, p: 43, c: 34, f: 15, tags: ["Red Meat"], items: ["Lean Beef", "Black Beans", "Spinach"] },
-        { id: "l27", name: "Vegan Chickpea Pasta Salad", portion: "2 oz dry pasta + 3/4 cup chickpeas + spinach + 1/4 avocado", cal: 485, p: 19, c: 74, f: 12, tags: ["Gluten"], items: ["Pasta", "Chickpeas", "Spinach", "Avocado"] }
+        { id: "l27", name: "Vegan Chickpea Pasta Salad", portion: "2 oz dry pasta + 3/4 cup chickpeas + spinach + 1/4 avocado", cal: 485, p: 19, c: 74, f: 12, tags: ["Gluten"], items: ["Pasta", "Chickpeas", "Spinach", "Avocado"] },
+        { id: "l28", name: "High-Protein Tortilla Pizza", portion: "1 tortilla + 4 oz chicken breast + spinach", cal: 355, p: 42, c: 27, f: 8, tags: ["Poultry", "Gluten"], items: ["Tortillas", "Chicken Breast", "Spinach"] },
+        { id: "l29", name: "Crispy Smashburger & Side", portion: "5 oz lean beef + 2 slices toast + spinach", cal: 465, p: 41, c: 30, f: 19, tags: ["Red Meat", "Gluten"], items: ["Lean Beef", "Whole Wheat Bread", "Spinach"] },
+        { id: "l30", name: "Macro Crunchwrap Supreme", portion: "5 oz ground turkey + 1 tortilla + 1/4 cup black beans + spinach", cal: 435, p: 37, c: 38, f: 14, tags: ["Poultry", "Gluten"], items: ["Ground Turkey", "Tortillas", "Black Beans", "Spinach"] },
+        { id: "l31", name: "Buffalo Chicken Ranch Wrap", portion: "5 oz chicken breast + 1 tortilla + 1/4 cup Greek yogurt", cal: 410, p: 48, c: 28, f: 9, tags: ["Poultry", "Dairy", "Gluten"], items: ["Chicken Breast", "Tortillas", "Greek Yogurt"] },
+        { id: "l32", name: "Chicken Parm Pasta Bowl", portion: "5 oz chicken breast + 2 oz dry pasta + 1/4 cup Greek yogurt", cal: 475, p: 52, c: 46, f: 8, tags: ["Poultry", "Dairy", "Gluten"], items: ["Chicken Breast", "Pasta", "Greek Yogurt"] },
+        { id: "l33", name: "Philly Cheesesteak Wrap", portion: "5 oz lean beef + 1 tortilla + spinach", cal: 430, p: 36, c: 26, f: 18, tags: ["Red Meat", "Gluten"], items: ["Lean Beef", "Tortillas", "Spinach"] },
+        { id: "l34", name: "Big Mac Style Burger Bowl", portion: "5 oz lean beef + 2 cups spinach + 6 oz potatoes", cal: 440, p: 37, c: 34, f: 16, tags: ["Red Meat"], items: ["Lean Beef", "Spinach", "Potatoes"] },
+        { id: "l35", name: "Vegan Personal Tortilla Pizza", portion: "1 tortilla + 1/2 cup black beans + 1/4 avocado + spinach", cal: 370, p: 13, c: 46, f: 14, tags: ["Gluten"], items: ["Tortillas", "Black Beans", "Avocado", "Spinach"] }
       ],
       Dinner: [
         { id: "d1", name: "Chicken, Potatoes & Broccoli", portion: "7 oz chicken breast + 8 oz potatoes + broccoli", cal: 490, p: 52, c: 46, f: 9, tags: ["Poultry"], items: ["Chicken Breast", "Potatoes", "Broccoli"] },
@@ -1531,7 +1559,16 @@
         { id: "d24", name: "Egg & Rice Fried Bowl", portion: "3 eggs + 1/2 cup egg whites + 1 cup rice + broccoli", cal: 495, p: 36, c: 50, f: 16, tags: ["Eggs"], items: ["Eggs", "Egg Whites", "Rice", "Broccoli"] },
         { id: "d25", name: "Chicken Breast & Chickpea Plate", portion: "6 oz chicken breast + 1 cup chickpeas + spinach", cal: 520, p: 54, c: 46, f: 10, tags: ["Poultry"], items: ["Chicken Breast", "Chickpeas", "Spinach"] },
         { id: "d26", name: "Beef, Potatoes & Avocado", portion: "6 oz lean beef + 8 oz potatoes + 1/4 avocado", cal: 550, p: 44, c: 42, f: 22, tags: ["Red Meat"], items: ["Lean Beef", "Potatoes", "Avocado"] },
-        { id: "d27", name: "Vegan Tofu & Potato Curry Plate", portion: "200g tofu + 8 oz potatoes + broccoli + 1/4 avocado", cal: 510, p: 26, c: 54, f: 21, tags: ["Soy"], items: ["Tofu", "Potatoes", "Broccoli", "Avocado"] }
+        { id: "d27", name: "Vegan Tofu & Potato Curry Plate", portion: "200g tofu + 8 oz potatoes + broccoli + 1/4 avocado", cal: 510, p: 26, c: 54, f: 21, tags: ["Soy"], items: ["Tofu", "Potatoes", "Broccoli", "Avocado"] },
+        { id: "d28", name: "BBQ Chicken Personal Pizza", portion: "1 tortilla + 6 oz chicken breast + spinach", cal: 435, p: 56, c: 28, f: 9, tags: ["Poultry", "Gluten"], items: ["Tortillas", "Chicken Breast", "Spinach"] },
+        { id: "d29", name: "Double Smashburger & Oven Fries", portion: "6 oz lean beef + 1 bun/2 slices toast + 6 oz potatoes", cal: 535, p: 46, c: 44, f: 18, tags: ["Red Meat", "Gluten"], items: ["Lean Beef", "Whole Wheat Bread", "Potatoes"] },
+        { id: "d30", name: "Creamy Greek Yogurt Chicken Alfredo", portion: "6 oz chicken breast + 2 oz dry pasta + 1/2 cup Greek yogurt + broccoli", cal: 540, p: 64, c: 52, f: 8, tags: ["Poultry", "Dairy", "Gluten"], items: ["Chicken Breast", "Pasta", "Greek Yogurt", "Broccoli"] },
+        { id: "d31", name: "Loaded Taco Fries Bowl", portion: "6 oz lean beef + 8 oz potatoes + 1/2 cup black beans + 1/4 avocado", cal: 615, p: 48, c: 60, f: 21, tags: ["Red Meat"], items: ["Lean Beef", "Potatoes", "Black Beans", "Avocado"] },
+        { id: "d32", name: "Philly Cheesesteak Loaded Potato", portion: "6 oz lean beef + 9 oz potatoes + spinach", cal: 510, p: 44, c: 46, f: 16, tags: ["Red Meat"], items: ["Lean Beef", "Potatoes", "Spinach"] },
+        { id: "d33", name: "Crispy Chicken Sandwich & Fries", portion: "6 oz chicken breast + 2 slices toast + 6 oz potatoes", cal: 515, p: 54, c: 52, f: 9, tags: ["Poultry", "Gluten"], items: ["Chicken Breast", "Whole Wheat Bread", "Potatoes"] },
+        { id: "d34", name: "Loaded Beef Nachos (Baked Tortilla)", portion: "5 oz lean beef + 2 tortillas + 1/2 cup black beans + 1/4 avocado", cal: 620, p: 44, c: 62, f: 22, tags: ["Red Meat", "Gluten"], items: ["Lean Beef", "Tortillas", "Black Beans", "Avocado"] },
+        { id: "d35", name: "Steak & Garlic Roasted Potatoes", portion: "6 oz lean beef + 9 oz potatoes + 1 cup broccoli", cal: 525, p: 45, c: 48, f: 16, tags: ["Red Meat"], items: ["Lean Beef", "Potatoes", "Broccoli"] },
+        { id: "d36", name: "Veggie Lover's Black Bean Pizza", portion: "1 tortilla + 3/4 cup black beans + broccoli + spinach + 1/4 avocado", cal: 430, p: 17, c: 58, f: 14, tags: ["Gluten"], items: ["Tortillas", "Black Beans", "Broccoli", "Spinach", "Avocado"] }
       ],
       Snack: [
         { id: "s1", name: "Greek Yogurt & Berries", portion: "1 cup Greek yogurt + 1/2 cup berries", cal: 160, p: 18, c: 16, f: 2, tags: ["Dairy"], items: ["Greek Yogurt", "Berries"] },
@@ -1559,31 +1596,168 @@
         { id: "s23", name: "Hard-Boiled Egg & Avocado", portion: "2 eggs + 1/4 avocado", cal: 205, p: 13, c: 4, f: 15, tags: ["Eggs"], items: ["Eggs", "Avocado"] },
         { id: "s24", name: "Vegan PB Banana Bowl", portion: "1 banana + 1.5 tbsp peanut butter", cal: 245, p: 6, c: 32, f: 12, tags: ["Nuts"], items: ["Banana", "Peanut Butter"] },
         { id: "s25", name: "Berries & Greek Yogurt Bark", portion: "1 cup Greek yogurt + 1/2 cup berries", cal: 165, p: 23, c: 17, f: 1, tags: ["Dairy"], items: ["Greek Yogurt", "Berries"] },
-        { id: "s26", name: "Oats & Berry Snack Cup", portion: "1/2 cup oats + 1/2 cup berries", cal: 190, p: 6, c: 37, f: 3, tags: ["Gluten"], items: ["Oats", "Berries"] }
+        { id: "s26", name: "Oats & Berry Snack Cup", portion: "1/2 cup oats + 1/2 cup berries", cal: 190, p: 6, c: 37, f: 3, tags: ["Gluten"], items: ["Oats", "Berries"] },
+        { id: "s27", name: "Protein Cheesecake Bowl", portion: "1 cup Greek yogurt + 1/2 scoop whey + 1/2 cup berries", cal: 225, p: 35, c: 18, f: 2, tags: ["Dairy"], items: ["Greek Yogurt", "Whey Protein", "Berries"] },
+        { id: "s28", name: "Mini Pepperoni-Style Tortilla Pizza", portion: "1 tortilla + 1/4 cup Greek yogurt + spinach", cal: 185, p: 10, c: 27, f: 3, tags: ["Dairy", "Gluten"], items: ["Tortillas", "Greek Yogurt", "Spinach"] },
+        { id: "s29", name: "Peanut Butter Cookie Dough Yogurt", portion: "3/4 cup Greek yogurt + 1/2 scoop whey + 1 tbsp PB", cal: 255, p: 32, c: 12, f: 8, tags: ["Dairy", "Nuts"], items: ["Greek Yogurt", "Whey Protein", "Peanut Butter"] },
+        { id: "s30", name: "Air-Fryer Garlic Potato Wedges", portion: "6 oz potatoes", cal: 155, p: 4, c: 35, f: 0, tags: [], items: ["Potatoes"] },
+        { id: "s31", name: "Protein Strawberry Ice Cream", portion: "1 scoop whey + 1 cup berries", cal: 195, p: 25, c: 21, f: 2, tags: ["Dairy"], items: ["Whey Protein", "Berries"] }
       ]
     };
 
     const FAST_FOOD_DB = [
       { chain: "Chipotle", entrees: [
         { name: "Chicken Bowl (No Rice, Extra Fajitas)", serving: "1 bowl", tweak: "Ask for extra fajitas & fresh salsa", cal: 410, p: 42, c: 16, f: 18, tags: ["Poultry"] },
-        { name: "Sofritas Veggie Bowl (Light Rice)", serving: "1 bowl", tweak: "Black beans + light rice + salsa", cal: 470, p: 19, c: 58, f: 17, tags: ["Soy"] }
-      ], sides: [{ name: "Side Guacamole", cal: 230, p: 2, c: 8, f: 22, tags: [] }] },
+        { name: "Double Chicken Salad (Light Dressing)", serving: "1 salad", tweak: "Double chicken, black beans, pico, light vinaigrette", cal: 520, p: 66, c: 26, f: 17, tags: ["Poultry"] },
+        { name: "Steak Burrito Bowl (Light Rice)", serving: "1 bowl", tweak: "Half white rice, fajitas, tomatillo red salsa", cal: 450, p: 30, c: 42, f: 16, tags: ["Red Meat"] },
+        { name: "Barbacoa Bowl (No Rice, Pinto Beans)", serving: "1 bowl", tweak: "Supergreens, pinto beans, fresh tomato salsa", cal: 340, p: 33, c: 24, f: 12, tags: ["Red Meat"] },
+        { name: "Sofritas Veggie Bowl (Light Rice)", serving: "1 bowl", tweak: "Black beans + light rice + salsa", cal: 470, p: 19, c: 58, f: 17, tags: ["Soy"] },
+        { name: "High-Protein Kids Build-Your-Own", serving: "1 tray", tweak: "2 tacos w/ chicken, black beans & fajitas", cal: 390, p: 28, c: 36, f: 14, tags: ["Poultry", "Gluten"] }
+      ], sides: [
+        { name: "Side Guacamole", cal: 230, p: 2, c: 8, f: 22, tags: [] },
+        { name: "Side Black Beans", cal: 130, p: 8, c: 22, f: 1.5, tags: [] },
+        { name: "Chips & Fresh Salsa", cal: 570, p: 7, c: 78, f: 27, tags: [] }
+      ] },
       { chain: "Chick-fil-A", entrees: [
         { name: "12-Count Grilled Nuggets", serving: "12 nuggets", tweak: "Pair with Buffalo or Mustard", cal: 200, p: 38, c: 2, f: 4, tags: ["Poultry"] },
-        { name: "Grilled Chicken Club (No Cheese)", serving: "1 sandwich", tweak: "Skip the cheese & sauce", cal: 420, p: 39, c: 41, f: 11, tags: ["Poultry", "Gluten"] }
-      ], sides: [{ name: "Fruit Cup (Medium)", cal: 60, p: 1, c: 14, f: 0, tags: [] }] },
+        { name: "8-Count Grilled Nuggets", serving: "8 nuggets", tweak: "Great lean snack; add Zesty Buffalo (25 cal)", cal: 130, p: 25, c: 1, f: 3, tags: ["Poultry"] },
+        { name: "Grilled Chicken Club (No Cheese)", serving: "1 sandwich", tweak: "Skip the cheese & sauce", cal: 420, p: 39, c: 41, f: 11, tags: ["Poultry", "Gluten"] },
+        { name: "Grilled Chicken Sandwich", serving: "1 sandwich", tweak: "Swap Honey Roasted BBQ for Mustard", cal: 390, p: 28, c: 44, f: 12, tags: ["Poultry", "Gluten"] },
+        { name: "Cobb Salad w/ Grilled Nuggets", serving: "1 salad", tweak: "No crispy bell peppers; Light Italian", cal: 430, p: 42, c: 20, f: 20, tags: ["Poultry", "Eggs", "Dairy"] },
+        { name: "Market Salad w/ Grilled Filet", serving: "1 salad", tweak: "Skip granola & use Light Balsamic", cal: 340, p: 28, c: 26, f: 14, tags: ["Poultry", "Dairy"] },
+        { name: "Egg White Grill (Breakfast)", serving: "1 sandwich", tweak: "High-protein breakfast staple", cal: 300, p: 27, c: 29, f: 8, tags: ["Poultry", "Eggs", "Dairy", "Gluten"] }
+      ], sides: [
+        { name: "Fruit Cup (Medium)", cal: 60, p: 1, c: 14, f: 0, tags: [] },
+        { name: "Kale Crunch Side", cal: 120, p: 3, c: 8, f: 9, tags: ["Tree Nuts", "Nuts"] },
+        { name: "Side Salad (No Dressing)", cal: 160, p: 6, c: 12, f: 10, tags: ["Dairy"] }
+      ] },
       { chain: "Taco Bell", entrees: [
         { name: "Cantina Chicken Power Bowl", serving: "1 bowl", tweak: "Light rice, extra chicken", cal: 460, p: 31, c: 42, f: 18, tags: ["Poultry", "Dairy"] },
-        { name: "Black Bean Power Bowl (Fresco)", serving: "1 bowl", tweak: "Fresco style (no dairy)", cal: 390, p: 13, c: 58, f: 11, tags: [] }
-      ], sides: [{ name: "Black Beans & Rice", cal: 160, p: 5, c: 25, f: 4, tags: [] }] },
+        { name: "Cantina Chicken Bowl (No Rice/Cheese)", serving: "1 bowl", tweak: "Extra lettuce & pico, skip creamy sauce", cal: 310, p: 29, c: 20, f: 12, tags: ["Poultry"] },
+        { name: "Black Bean Power Bowl (Fresco)", serving: "1 bowl", tweak: "Fresco style (no dairy)", cal: 390, p: 13, c: 58, f: 11, tags: [] },
+        { name: "2 Chicken Soft Tacos (Fresco)", serving: "2 tacos", tweak: "Grilled chicken, Fresco style (adds pico)", cal: 320, p: 24, c: 34, f: 10, tags: ["Poultry", "Gluten"] },
+        { name: "Steak Soft Taco (Fresco) ×2", serving: "2 tacos", tweak: "Order Fresco style to cut mayo/cheese", cal: 340, p: 22, c: 34, f: 12, tags: ["Red Meat", "Gluten"] },
+        { name: "Chicken Quesadilla (Light Sauce)", serving: "1 quesadilla", tweak: "Ask for light creamy jalapeño sauce", cal: 460, p: 27, c: 39, f: 21, tags: ["Poultry", "Dairy", "Gluten"] }
+      ], sides: [
+        { name: "Black Beans & Rice", cal: 160, p: 5, c: 25, f: 4, tags: [] },
+        { name: "Side Black Beans", cal: 50, p: 3, c: 8, f: 1.5, tags: [] }
+      ] },
       { chain: "McDonald's", entrees: [
         { name: "Double Quarter Pounder (No Bun)", serving: "1 order", tweak: "No bun, mustard & pickles", cal: 440, p: 42, c: 2, f: 29, tags: ["Red Meat"] },
-        { name: "McDouble (No Bun)", serving: "1 order", tweak: "Skip the bun & cheese", cal: 240, p: 18, c: 2, f: 17, tags: ["Red Meat"] }
-      ], sides: [{ name: "Apple Slices", cal: 15, p: 0, c: 4, f: 0, tags: [] }] },
+        { name: "McDouble (No Bun)", serving: "1 order", tweak: "Skip the bun & cheese", cal: 240, p: 18, c: 2, f: 17, tags: ["Red Meat"] },
+        { name: "McDouble (Regular)", serving: "1 burger", tweak: "Classic cheap high-protein snack", cal: 400, p: 22, c: 33, f: 20, tags: ["Red Meat", "Dairy", "Gluten"] },
+        { name: "Egg McMuffin", serving: "1 sandwich", tweak: "One of the best fast-food breakfasts", cal: 310, p: 17, c: 30, f: 13, tags: ["Eggs", "Dairy", "Gluten"] },
+        { name: "2 Egg McMuffins (No Muffin)", serving: "2 patties + eggs", tweak: "Canadian bacon + round eggs only", cal: 310, p: 26, c: 4, f: 21, tags: ["Eggs", "Dairy"] },
+        { name: "6-Piece Chicken McNuggets", serving: "6 nuggets", tweak: "Pair with Tangy BBQ or Mustard", cal: 250, p: 14, c: 15, f: 15, tags: ["Poultry", "Gluten"] }
+      ], sides: [
+        { name: "Apple Slices", cal: 15, p: 0, c: 4, f: 0, tags: [] },
+        { name: "Small French Fries", cal: 230, p: 3, c: 30, f: 11, tags: [] }
+      ] },
       { chain: "Subway", entrees: [
         { name: "6\" Oven-Roasted Turkey Sub", serving: "6-inch", tweak: "Extra veggies, mustard/vinegar", cal: 280, p: 18, c: 40, f: 4, tags: ["Poultry", "Gluten"] },
-        { name: "Rotisserie Chicken Protein Bowl", serving: "1 bowl", tweak: "Load up on greens & light dressing", cal: 250, p: 30, c: 12, f: 9, tags: ["Poultry"] }
-      ], sides: [{ name: "Apple Slices", cal: 35, p: 0, c: 9, f: 0, tags: [] }] }
+        { name: "Rotisserie Chicken Protein Bowl", serving: "1 bowl", tweak: "Load up on greens & light dressing", cal: 250, p: 30, c: 12, f: 9, tags: ["Poultry"] },
+        { name: "Double-Meat Turkey Protein Bowl", serving: "1 bowl", tweak: "No cheese, mustard & red wine vinegar", cal: 220, p: 32, c: 10, f: 5, tags: ["Poultry"] },
+        { name: "6\" Grilled Chicken Sub (No Mayo)", serving: "6-inch", tweak: "Honey mustard or sweet onion sauce", cal: 300, p: 26, c: 41, f: 4.5, tags: ["Poultry", "Gluten"] },
+        { name: "6\" Steak & Cheese (Light Cheese)", serving: "6-inch", tweak: "Skip mayo; add peppers & onions", cal: 360, p: 25, c: 42, f: 10, tags: ["Red Meat", "Dairy", "Gluten"] },
+        { name: "6\" Veggie Delite Sub", serving: "6-inch", tweak: "Pile on all veggies, oil & vinegar", cal: 210, p: 9, c: 38, f: 2.5, tags: ["Gluten"] }
+      ], sides: [
+        { name: "Apple Slices", cal: 35, p: 0, c: 9, f: 0, tags: [] },
+        { name: "Baked Lay's Chips", cal: 130, p: 2, c: 26, f: 2, tags: [] }
+      ] },
+      { chain: "Wendy's", entrees: [
+        { name: "Grilled Chicken Wrap", serving: "1 wrap", tweak: "Ask for light ranch or skip ranch", cal: 390, p: 27, c: 38, f: 15, tags: ["Poultry", "Dairy", "Gluten"] },
+        { name: "Apple Pecan Salad (Half w/ Chicken)", serving: "1 half salad", tweak: "Use half the dressing packet", cal: 340, p: 22, c: 28, f: 16, tags: ["Poultry", "Dairy", "Tree Nuts", "Nuts"] },
+        { name: "Parmesan Caesar Salad (Grilled Chicken)", serving: "1 salad", tweak: "Use 1/2 dressing packet to save 140 cal", cal: 390, p: 36, c: 16, f: 20, tags: ["Poultry", "Dairy", "Gluten"] },
+        { name: "Junior Cheeseburger Deluxe (No Mayo)", serving: "1 burger", tweak: "Solid low-cal burger fix", cal: 310, p: 17, c: 26, f: 15, tags: ["Red Meat", "Dairy", "Gluten"] },
+        { name: "Large Chili", serving: "1 large cup", tweak: "High-protein, high-fiber comfort meal", cal: 340, p: 25, c: 34, f: 12, tags: ["Red Meat"] },
+        { name: "6-Piece Spicy Nuggets", serving: "6 nuggets", tweak: "Skip creamy dip; use Buffalo or Mustard", cal: 280, p: 15, c: 15, f: 18, tags: ["Poultry", "Gluten"] }
+      ], sides: [
+        { name: "Small Chili", cal: 240, p: 17, c: 23, f: 9, tags: ["Red Meat"] },
+        { name: "Plain Baked Potato", cal: 270, p: 7, c: 61, f: 0, tags: [] },
+        { name: "Apple Bites", cal: 35, p: 0, c: 9, f: 0, tags: [] }
+      ] },
+      { chain: "Panda Express", entrees: [
+        { name: "Bowl: Grilled Teriyaki Chicken + Super Greens", serving: "1 bowl", tweak: "Skip the teriyaki sauce packet to save sugar", cal: 390, p: 40, c: 20, f: 16, tags: ["Poultry", "Soy"] },
+        { name: "Bowl: Broccoli Beef + Super Greens", serving: "1 bowl", tweak: "Ultra low-cal macro-friendly bowl", cal: 240, p: 13, c: 23, f: 10, tags: ["Red Meat", "Soy", "Gluten"] },
+        { name: "Bowl: String Bean Chicken + Super Greens", serving: "1 bowl", tweak: "Ask for sauce on the side", cal: 300, p: 18, c: 23, f: 15, tags: ["Poultry", "Soy", "Gluten"] },
+        { name: "Bowl: Kung Pao Chicken + Half Rice/Greens", serving: "1 bowl", tweak: "Great balanced protein & carb ratio", cal: 530, p: 25, c: 60, f: 22, tags: ["Poultry", "Nuts", "Soy", "Gluten"] },
+        { name: "Bowl: Mushroom Chicken + Super Greens", serving: "1 bowl", tweak: "Light, savory & filling", cal: 310, p: 17, c: 20, f: 17, tags: ["Poultry", "Soy", "Gluten"] }
+      ], sides: [
+        { name: "Side Super Greens", cal: 90, p: 4, c: 10, f: 3, tags: [] },
+        { name: "Side Grilled Teriyaki Chicken (No Sauce)", cal: 300, p: 36, c: 8, f: 13, tags: ["Poultry", "Soy"] }
+      ] },
+      { chain: "Starbucks", entrees: [
+        { name: "Spinach, Feta & Egg White Wrap", serving: "1 wrap", tweak: "Best grab-and-go macro wrap", cal: 290, p: 20, c: 34, f: 8, tags: ["Eggs", "Dairy", "Gluten"] },
+        { name: "Turkey Bacon & Egg White Sandwich", serving: "1 sandwich", tweak: "High protein for under 250 cal", cal: 230, p: 17, c: 28, f: 5, tags: ["Poultry", "Eggs", "Dairy", "Gluten"] },
+        { name: "Egg White & Roasted Red Pepper Bites", serving: "2 bites", tweak: "Low-carb, high-protein morning pick", cal: 170, p: 12, c: 11, f: 8, tags: ["Eggs", "Dairy"] },
+        { name: "Bacon & Gruyère Egg Bites", serving: "2 bites", tweak: "Rich & low-carb", cal: 300, p: 19, c: 9, f: 20, tags: ["Eggs", "Dairy"] },
+        { name: "Rolled & Steel-Cut Oatmeal", serving: "1 bowl", tweak: "Top with fresh berries instead of brown sugar", cal: 160, p: 5, c: 28, f: 2.5, tags: [] },
+        { name: "Protein Box (Eggs & Cheddar)", serving: "1 box", tweak: "Easy travel lunch with grapes & apples", cal: 470, p: 22, c: 40, f: 25, tags: ["Eggs", "Dairy", "Gluten"] }
+      ], sides: [
+        { name: "Banana", cal: 105, p: 1, c: 27, f: 0.4, tags: [] },
+        { name: "String Cheese", cal: 80, p: 7, c: 1, f: 6, tags: ["Dairy"] }
+      ] },
+      { chain: "Panera Bread", entrees: [
+        { name: "Green Goddess Cobb Salad w/ Chicken (Half)", serving: "Half salad", tweak: "Loaded with protein & greens", cal: 250, p: 20, c: 12, f: 14, tags: ["Poultry", "Eggs", "Dairy"] },
+        { name: "Fuji Apple Salad w/ Chicken (Half)", serving: "Half salad", tweak: "Light vinaigrette on the side", cal: 280, p: 16, c: 18, f: 17, tags: ["Poultry", "Dairy", "Tree Nuts", "Nuts"] },
+        { name: "Smoked Turkey Breast Sandwich (Half)", serving: "Half sandwich", tweak: "On whole grain; skip mayo", cal: 290, p: 18, c: 34, f: 9, tags: ["Poultry", "Gluten"] },
+        { name: "Mediterranean Veggie Sandwich (Half)", serving: "Half sandwich", tweak: "Skip feta to make vegan", cal: 320, p: 11, c: 44, f: 11, tags: ["Dairy", "Gluten"] },
+        { name: "Homestyle Chicken Noodle Soup (Bowl)", serving: "1 bowl", tweak: "Warm, light & high volume", cal: 170, p: 14, c: 21, f: 3, tags: ["Poultry", "Gluten"] }
+      ], sides: [
+        { name: "Apple (Whole)", cal: 80, p: 0, c: 21, f: 0, tags: [] },
+        { name: "Cup of Turkey Chili", cal: 260, p: 19, c: 26, f: 9, tags: ["Poultry"] }
+      ] },
+      { chain: "Burger King", entrees: [
+        { name: "Whopper Jr. (No Mayo)", serving: "1 burger", tweak: "Skip mayo to cut 100 cal instantly", cal: 240, p: 13, c: 27, f: 9, tags: ["Red Meat", "Gluten"] },
+        { name: "Double Cheeseburger (No Mayo)", serving: "1 burger", tweak: "High protein-per-dollar pick", cal: 400, p: 22, c: 33, f: 20, tags: ["Red Meat", "Dairy", "Gluten"] },
+        { name: "Grilled Chicken Sandwich (No Mayo)", serving: "1 sandwich", tweak: "Add mustard & extra lettuce/tomato", cal: 370, p: 32, c: 40, f: 9, tags: ["Poultry", "Gluten"] },
+        { name: "4-Piece Chicken Nuggets", serving: "4 nuggets", tweak: "Quick light snack", cal: 170, p: 8, c: 11, f: 11, tags: ["Poultry", "Gluten"] }
+      ], sides: [
+        { name: "Value French Fries", cal: 230, p: 3, c: 34, f: 9, tags: [] }
+      ] },
+      { chain: "Popeyes", entrees: [
+        { name: "3-Piece Blackened Chicken Tenders", serving: "3 tenders", tweak: "Unbreaded & packed with protein!", cal: 170, p: 26, c: 2, f: 2, tags: ["Poultry"] },
+        { name: "5-Piece Blackened Chicken Tenders", serving: "5 tenders", tweak: "One of the leanest fast-food orders ever", cal: 280, p: 43, c: 3, f: 3, tags: ["Poultry"] },
+        { name: "Classic Chicken Sandwich (No Mayo)", serving: "1 sandwich", tweak: "Skip mayo to save ~200 cal", cal: 500, p: 28, c: 50, f: 21, tags: ["Poultry", "Gluten"] }
+      ], sides: [
+        { name: "Regular Green Beans", cal: 60, p: 2, c: 8, f: 2, tags: [] },
+        { name: "Regular Red Beans & Rice", cal: 250, p: 8, c: 28, f: 12, tags: [] }
+      ] },
+      { chain: "Jimmy John's", entrees: [
+        { name: "Turkey Tom Unwich (Lettuce Wrap)", serving: "1 Unwich", tweak: "Skip mayo; add mustard & peppers", cal: 130, p: 13, c: 5, f: 6, tags: ["Poultry"] },
+        { name: "Hunter's Club Unwich (Roast Beef)", serving: "1 Unwich", tweak: "Double roast beef, no mayo", cal: 260, p: 28, c: 6, f: 14, tags: ["Red Meat", "Dairy"] },
+        { name: "Beach Club Unwich", serving: "1 Unwich", tweak: "Turkey, provolone & avocado spread", cal: 310, p: 24, c: 9, f: 20, tags: ["Poultry", "Dairy"] },
+        { name: "Veggie Sub (8\" No Mayo)", serving: "8-inch", tweak: "Provolone, avocado spread & veggies", cal: 510, p: 18, c: 66, f: 19, tags: ["Dairy", "Gluten"] },
+        { name: "Little John #4 Turkey Tom", serving: "1 mini sub", tweak: "No mayo; great ~250 cal lunch", cal: 240, p: 11, c: 34, f: 7, tags: ["Poultry", "Gluten"] }
+      ], sides: [
+        { name: "Jimmy Pickle (Whole)", cal: 15, p: 0, c: 3, f: 0, tags: [] },
+        { name: "Regular Thinny Chips", cal: 290, p: 4, c: 33, f: 16, tags: [] }
+      ] },
+      { chain: "Raising Cane's", entrees: [
+        { name: "3 Chicken Fingers (No Fries/Toast)", serving: "3 fingers", tweak: "Skip Cane's sauce or use hot sauce", cal: 390, p: 39, c: 18, f: 18, tags: ["Poultry", "Gluten"] },
+        { name: "Naked Chicken Fingers ×3 (Unbreaded)", serving: "3 naked fingers", tweak: "Secret menu! Order 'naked' tenders", cal: 240, p: 36, c: 0, f: 9, tags: ["Poultry"] },
+        { name: "The 3 Finger Combo (No Sauce)", serving: "1 combo", tweak: "Swap coleslaw for extra toast? Keep slaw!", cal: 710, p: 43, c: 58, f: 34, tags: ["Poultry", "Gluten"] }
+      ], sides: [
+        { name: "Side Coleslaw", cal: 100, p: 1, c: 9, f: 7, tags: ["Eggs"] },
+        { name: "Single Cane's Sauce Cup", cal: 190, p: 0, c: 6, f: 19, tags: ["Eggs"] }
+      ] },
+      { chain: "Dunkin'", entrees: [
+        { name: "Wake-Up Wrap (Egg & Cheese)", serving: "1 wrap", tweak: "Small & easy ~180 cal breakfast", cal: 180, p: 7, c: 14, f: 11, tags: ["Eggs", "Dairy", "Gluten"] },
+        { name: "Turkey Sausage, Egg & Cheese (English Muffin)", serving: "1 sandwich", tweak: "Balanced protein breakfast sandwich", cal: 410, p: 20, c: 42, f: 19, tags: ["Poultry", "Eggs", "Dairy", "Gluten"] },
+        { name: "Sourdough Breakfast Sandwich (No Bacon)", serving: "1 sandwich", tweak: "Simple egg & cheese option", cal: 440, p: 18, c: 46, f: 20, tags: ["Eggs", "Dairy", "Gluten"] },
+        { name: "Avocado Toast", serving: "1 slice", tweak: "Plant-based morning fuel", cal: 240, p: 6, c: 33, f: 10, tags: ["Gluten"] }
+      ], sides: [
+        { name: "Hash Browns (6 pieces)", cal: 130, p: 1, c: 15, f: 7, tags: [] }
+      ] },
+      { chain: "Qdoba", entrees: [
+        { name: "Grilled Chicken Bowl (No Rice, Black Beans)", serving: "1 bowl", tweak: "Add fajita veggies & pico de gallo", cal: 390, p: 41, c: 28, f: 12, tags: ["Poultry"] },
+        { name: "Grilled Steak Bowl (Light Rice)", serving: "1 bowl", tweak: "Half brown rice, fajitas, salsa verde", cal: 440, p: 32, c: 44, f: 14, tags: ["Red Meat"] },
+        { name: "Impossible Bowl (Fajitas & Salsa)", serving: "1 bowl", tweak: "Skip cheese & queso to keep vegan", cal: 470, p: 24, c: 48, f: 20, tags: ["Soy"] },
+        { name: "Cholula Hot & Sweet Chicken Bowl", serving: "1 bowl", tweak: "Light rice & extra lettuce", cal: 490, p: 36, c: 46, f: 16, tags: ["Poultry"] }
+      ], sides: [
+        { name: "Side Guacamole (Free!)", cal: 200, p: 2, c: 10, f: 18, tags: [] },
+        { name: "Side Pico de Gallo", cal: 20, p: 1, c: 4, f: 0, tags: [] }
+      ] }
     ];
 
     const FOOD_DATABASE = [
@@ -1591,9 +1765,331 @@
       { id: "fd_egg", name: "Whole Egg", serving: "1 large", baseGrams: 50, category: "Protein", cal: 72, p: 6, c: 0.4, f: 5 },
       { id: "fd_gy", name: "Plain Nonfat Greek Yogurt", serving: "1 cup", baseGrams: 227, category: "Protein", cal: 130, p: 23, c: 9, f: 0 },
       { id: "fd_rice", name: "Cooked White Rice", serving: "1 cup", baseGrams: 158, category: "Carbs", cal: 205, p: 4, c: 45, f: 0.4 },
-      { id: "fd_ban", name: "Banana", serving: "1 medium", baseGrams: 118, category: "Carbs", cal: 105, p: 1.3, c: 27, f: 0.4 },
+      { id: "fd_ban", name: "Banana", serving: "1 medium", baseGrams: 118, category: "Produce", cal: 105, p: 1.3, c: 27, f: 0.4 },
       { id: "fd_avo", name: "Avocado", serving: "1/2 medium", baseGrams: 75, category: "Fats", cal: 120, p: 1.5, c: 6, f: 11 },
-      { id: "fd_pb", name: "Peanut Butter", serving: "2 tbsp", baseGrams: 32, category: "Fats", cal: 190, p: 7, c: 7, f: 16 }
+      { id: "fd_pb", name: "Peanut Butter", serving: "2 tbsp", baseGrams: 32, category: "Fats", cal: 190, p: 7, c: 7, f: 16 },
+      ...[
+        // Protein
+        ["Chicken Breast (Raw)", "4 oz raw", 113, "Protein", 130, 26, 0, 2.5],
+        ["Chicken Thigh (Boneless Skinless)", "4 oz cooked", 113, "Protein", 220, 28, 0, 11],
+        ["Rotisserie Chicken Breast", "4 oz", 113, "Protein", 190, 33, 0, 5],
+        ["Chicken Tenders (Baked)", "3 pieces", 105, "Protein", 230, 18, 16, 10],
+        ["Ground Chicken (92% Lean)", "4 oz cooked", 113, "Protein", 190, 27, 0, 9],
+        ["Ground Turkey (99% Lean)", "4 oz cooked", 113, "Protein", 135, 30, 0, 1.5],
+        ["Ground Turkey (93% Lean)", "4 oz cooked", 113, "Protein", 195, 26, 0, 9.5],
+        ["Turkey Breast (Deli Sliced)", "2 oz", 56, "Protein", 60, 12, 1, 0.5],
+        ["Turkey Bacon", "2 slices", 28, "Protein", 60, 5, 0, 4],
+        ["Turkey Sausage Link", "2 links", 56, "Protein", 110, 11, 1, 7],
+        ["Ground Beef (96% Lean)", "4 oz cooked", 113, "Protein", 165, 29, 0, 5],
+        ["Ground Beef (93% Lean)", "4 oz cooked", 113, "Protein", 195, 28, 0, 9],
+        ["Ground Beef (90% Lean)", "4 oz cooked", 113, "Protein", 220, 27, 0, 12],
+        ["Ground Beef (85% Lean)", "4 oz cooked", 113, "Protein", 250, 26, 0, 16],
+        ["Sirloin Steak (Lean)", "4 oz cooked", 113, "Protein", 210, 31, 0, 9],
+        ["Ribeye Steak", "4 oz cooked", 113, "Protein", 295, 27, 0, 20],
+        ["Filet Mignon", "4 oz cooked", 113, "Protein", 235, 30, 0, 12],
+        ["Flank Steak", "4 oz cooked", 113, "Protein", 215, 31, 0, 9],
+        ["Beef Jerky (Original)", "1 oz", 28, "Protein", 80, 11, 6, 1],
+        ["Pork Tenderloin", "4 oz cooked", 113, "Protein", 165, 29, 0, 4.5],
+        ["Pork Chop (Center Cut)", "4 oz cooked", 113, "Protein", 200, 30, 0, 8],
+        ["Pork Bacon (Cooked)", "2 slices", 16, "Protein", 85, 6, 0, 7],
+        ["Ham (Deli Lean)", "2 oz", 56, "Protein", 65, 11, 2, 1.5],
+        ["Italian Chicken Sausage", "1 link", 85, "Protein", 150, 15, 2, 9],
+        ["Atlantic Salmon", "4 oz cooked", 113, "Protein", 235, 25, 0, 14],
+        ["Wild Sockeye Salmon", "4 oz cooked", 113, "Protein", 180, 27, 0, 7],
+        ["Smoked Salmon (Lox)", "2 oz", 56, "Protein", 70, 11, 0, 2.5],
+        ["Canned Tuna in Water", "1 can drained", 113, "Protein", 100, 22, 0, 1],
+        ["Starkist Tuna Creations Pouch", "1 pouch", 74, "Protein", 80, 17, 1, 1],
+        ["Tilapia Fillet", "4 oz cooked", 113, "Protein", 145, 30, 0, 3],
+        ["Cod Fillet", "4 oz cooked", 113, "Protein", 120, 26, 0, 1],
+        ["Mahi Mahi", "4 oz cooked", 113, "Protein", 125, 27, 0, 1],
+        ["Cooked Shrimp", "4 oz", 113, "Protein", 110, 23, 1, 1.5],
+        ["Sea Scallops", "4 oz cooked", 113, "Protein", 125, 23, 6, 1],
+        ["Canned Sardines in Water", "1 can", 92, "Protein", 190, 23, 0, 10],
+        ["Liquid Egg Whites", "1/2 cup", 122, "Protein", 65, 13, 1, 0],
+        ["Hard-Boiled Egg", "1 large", 50, "Protein", 78, 6, 0.6, 5],
+        ["Firm Tofu", "4 oz", 113, "Protein", 100, 11, 2, 5.5],
+        ["Extra-Firm Tofu", "4 oz", 113, "Protein", 110, 12, 2, 6],
+        ["Tempeh", "3 oz", 85, "Protein", 160, 16, 8, 9],
+        ["Seitan", "3 oz", 85, "Protein", 120, 21, 4, 2],
+        ["Shelled Edamame", "1/2 cup", 78, "Protein", 95, 9, 7, 4],
+        ["Beyond Burger Patty", "1 patty", 113, "Protein", 230, 20, 7, 14],
+        ["Impossible Burger Patty", "1 patty", 113, "Protein", 240, 19, 9, 14],
+        ["Whey Protein Powder (1 Scoop)", "1 scoop", 32, "Protein", 120, 24, 3, 1.5],
+        ["Whey Isolate Protein Powder", "1 scoop", 30, "Protein", 110, 25, 1, 0.5],
+        ["Casein Protein Powder", "1 scoop", 34, "Protein", 120, 24, 3, 1],
+        ["Plant Protein Powder", "1 scoop", 35, "Protein", 130, 21, 5, 2.5],
+        ["Collagen Peptides", "2 scoops", 20, "Protein", 70, 18, 0, 0],
+        ["Fairlife Core Power (26g)", "1 bottle", 414, "Protein", 170, 26, 7, 4.5],
+        ["Fairlife Core Power Elite (42g)", "1 bottle", 414, "Protein", 230, 42, 8, 3.5],
+        ["Fairlife Nutrition Plan Shake", "1 bottle", 340, "Protein", 150, 30, 4, 2.5],
+        ["Premier Protein Shake", "1 carton", 325, "Protein", 160, 30, 5, 3],
+        ["Muscle Milk Zero Shake", "1 carton", 330, "Protein", 100, 20, 5, 0],
+        ["Quest Protein Bar", "1 bar", 60, "Protein", 190, 21, 21, 8],
+        ["Barebells Protein Bar", "1 bar", 55, "Protein", 200, 20, 20, 7],
+        ["Built Puff Protein Bar", "1 bar", 40, "Protein", 140, 17, 14, 2.5],
+        ["RXBAR", "1 bar", 52, "Protein", 210, 12, 23, 9],
+        ["CLIF Builders Protein Bar", "1 bar", 68, "Protein", 280, 20, 30, 10],
+        ["Pure Protein Bar", "1 bar", 50, "Protein", 200, 20, 17, 6],
+        ["Chomps Beef Stick", "1 stick", 32, "Protein", 100, 10, 0, 7],
+        ["Pepperoni Slices", "14 slices", 28, "Protein", 140, 6, 1, 13],
+        ["Beef Meatballs (Frozen)", "4 meatballs", 85, "Protein", 230, 13, 6, 17],
+        ["Grilled Chicken Strips (Frozen)", "3 oz", 85, "Protein", 110, 20, 1, 2.5],
+        ["Just Bare Lightly Breaded Chicken", "3 oz", 85, "Protein", 160, 16, 9, 6],
+        ["Bison (90% Lean)", "4 oz cooked", 113, "Protein", 200, 28, 0, 9],
+        ["Venison (Lean)", "4 oz cooked", 113, "Protein", 175, 34, 0, 3.5],
+        ["Pork Sausage Patty", "1 patty", 45, "Protein", 150, 7, 1, 13],
+        // Carbs
+        ["Cooked Jasmine Rice", "1 cup", 158, "Carbs", 205, 4, 45, 0.4],
+        ["Cooked Brown Rice", "1 cup", 195, "Carbs", 215, 5, 45, 1.8],
+        ["Cooked Basmati Rice", "1 cup", 158, "Carbs", 200, 4, 44, 0.5],
+        ["Cooked Quinoa", "1 cup", 185, "Carbs", 222, 8, 39, 3.6],
+        ["Cooked Couscous", "1 cup", 157, "Carbs", 176, 6, 36, 0.3],
+        ["Rolled Oats (Dry)", "1/2 cup", 40, "Carbs", 150, 5, 27, 3],
+        ["Instant Oatmeal Packet (Plain)", "1 packet", 28, "Carbs", 100, 4, 19, 2],
+        ["Cream of Rice (Dry)", "1/4 cup", 45, "Carbs", 170, 3, 38, 0],
+        ["Grits (Cooked)", "1 cup", 242, "Carbs", 150, 3, 32, 1],
+        ["Russet Potato (Baked)", "1 medium", 173, "Carbs", 168, 4.5, 37, 0.2],
+        ["Sweet Potato (Baked)", "1 medium", 150, "Carbs", 135, 3, 31, 0.2],
+        ["Red Potatoes (Roasted)", "1 cup", 150, "Carbs", 130, 3.5, 29, 0.2],
+        ["Mashed Potatoes", "1 cup", 210, "Carbs", 215, 4, 35, 7],
+        ["French Fries (Oven Baked)", "3 oz", 85, "Carbs", 140, 2, 23, 4.5],
+        ["Hash Browns (Frozen)", "1 cup", 85, "Carbs", 70, 2, 15, 0],
+        ["Spaghetti / Pasta (Cooked)", "1 cup", 140, "Carbs", 220, 8, 43, 1.3],
+        ["Whole Wheat Pasta (Cooked)", "1 cup", 140, "Carbs", 175, 7.5, 37, 0.8],
+        ["Banza Chickpea Pasta (Dry)", "2 oz", 56, "Carbs", 190, 11, 35, 3],
+        ["Mac & Cheese (Prepared)", "1 cup", 200, "Carbs", 310, 11, 41, 11],
+        ["Ramen Noodles (1 Pack)", "1 pack", 85, "Carbs", 380, 8, 54, 14],
+        ["Whole Wheat Bread", "1 slice", 32, "Carbs", 80, 4, 14, 1],
+        ["White Bread", "1 slice", 28, "Carbs", 75, 2.5, 14, 1],
+        ["Sourdough Bread", "1 slice", 50, "Carbs", 120, 4, 24, 0.5],
+        ["Dave's Killer Bread (21 Whole Grains)", "1 slice", 45, "Carbs", 110, 5, 22, 1.5],
+        ["Ezekiel Sprouted Bread", "1 slice", 34, "Carbs", 80, 4, 15, 0.5],
+        ["Plain Bagel", "1 bagel", 105, "Carbs", 270, 10, 53, 1.5],
+        ["Bagel Thins", "1 bagel", 46, "Carbs", 110, 4, 24, 1],
+        ["English Muffin (Original)", "1 muffin", 57, "Carbs", 130, 5, 25, 1],
+        ["Hamburger Bun", "1 bun", 43, "Carbs", 120, 4, 22, 1.5],
+        ["Hot Dog Bun", "1 bun", 43, "Carbs", 120, 4, 22, 1.5],
+        ["Brioche Bun", "1 bun", 50, "Carbs", 150, 5, 25, 3.5],
+        ["Pita Bread (Whole Wheat)", "1 pita", 64, "Carbs", 170, 6, 35, 1.5],
+        ["Naan Bread", "1 piece", 90, "Carbs", 260, 8, 45, 5],
+        ["Flour Tortilla (Medium 8\")", "1 tortilla", 45, "Carbs", 140, 4, 24, 3],
+        ["Flour Tortilla (Burrito 10\")", "1 tortilla", 70, "Carbs", 210, 6, 36, 4.5],
+        ["Mission Carb Balance Tortilla", "1 tortilla", 45, "Carbs", 70, 5, 19, 2.5],
+        ["Corn Tortilla", "2 tortillas", 52, "Carbs", 100, 2, 22, 1],
+        ["Pancakes (Buttermilk)", "2 medium", 100, "Carbs", 220, 6, 36, 6],
+        ["Kodiak Cakes Power Cakes (Dry)", "1/2 cup", 53, "Carbs", 190, 14, 30, 2],
+        ["Eggo Homestyle Waffle", "2 waffles", 70, "Carbs", 180, 4, 27, 6],
+        ["Cheerios (Plain)", "1.5 cups", 39, "Carbs", 140, 5, 29, 2.5],
+        ["Honey Nut Cheerios", "1 cup", 37, "Carbs", 140, 3, 30, 2],
+        ["Frosted Flakes", "1 cup", 37, "Carbs", 140, 2, 33, 0],
+        ["Cinnamon Toast Crunch", "1 cup", 41, "Carbs", 170, 2, 33, 4],
+        ["Special K Red Berries", "1 cup", 39, "Carbs", 140, 3, 32, 0.5],
+        ["Magic Spoon Cereal", "1 cup", 38, "Carbs", 140, 13, 14, 7],
+        ["Granola (Oats & Honey)", "1/2 cup", 55, "Carbs", 240, 5, 37, 8],
+        ["Black Beans (Cooked)", "1/2 cup", 86, "Carbs", 114, 7.6, 20, 0.5],
+        ["Pinto Beans (Cooked)", "1/2 cup", 86, "Carbs", 122, 7.7, 22, 0.6],
+        ["Kidney Beans (Cooked)", "1/2 cup", 88, "Carbs", 112, 7.7, 20, 0.4],
+        ["Chickpeas / Garbanzo Beans", "1/2 cup", 82, "Carbs", 134, 7.3, 22, 2.1],
+        ["Lentils (Cooked)", "1/2 cup", 99, "Carbs", 115, 9, 20, 0.4],
+        ["Refried Beans", "1/2 cup", 125, "Carbs", 115, 7, 19, 1.5],
+        ["Baked Beans", "1/2 cup", 130, "Carbs", 150, 6, 30, 0.5],
+        ["Rice Cakes (Plain)", "2 cakes", 18, "Carbs", 70, 1.5, 15, 0.5],
+        ["Rice Cakes (Caramel)", "2 cakes", 26, "Carbs", 100, 1, 22, 0.5],
+        ["Corn on the Cob", "1 medium ear", 103, "Carbs", 99, 3.4, 21, 1.5],
+        ["Green Peas (Cooked)", "1 cup", 160, "Carbs", 134, 8.6, 25, 0.4],
+        // Produce
+        ["Apple (Medium)", "1 medium", 182, "Produce", 95, 0.5, 25, 0.3],
+        ["Strawberries", "1 cup", 152, "Produce", 49, 1, 12, 0.5],
+        ["Blueberries", "1 cup", 148, "Produce", 84, 1.1, 21, 0.5],
+        ["Raspberries", "1 cup", 123, "Produce", 64, 1.5, 15, 0.8],
+        ["Blackberries", "1 cup", 144, "Produce", 62, 2, 14, 0.7],
+        ["Mixed Berries (Frozen)", "1 cup", 140, "Produce", 70, 1, 17, 0.5],
+        ["Grapes (Red or Green)", "1 cup", 151, "Produce", 104, 1.1, 27, 0.2],
+        ["Orange (Medium)", "1 medium", 131, "Produce", 62, 1.2, 15, 0.2],
+        ["Clementine / Cutie", "2 fruits", 148, "Produce", 70, 1.2, 18, 0.2],
+        ["Pineapple Chunks", "1 cup", 165, "Produce", 82, 0.9, 22, 0.2],
+        ["Mango Chunks", "1 cup", 165, "Produce", 99, 1.4, 25, 0.6],
+        ["Watermelon Cubes", "1 cup", 152, "Produce", 46, 0.9, 12, 0.2],
+        ["Cantaloupe Cubes", "1 cup", 160, "Produce", 54, 1.3, 13, 0.3],
+        ["Peach (Medium)", "1 medium", 150, "Produce", 59, 1.4, 14, 0.4],
+        ["Pear (Medium)", "1 medium", 178, "Produce", 101, 0.6, 27, 0.2],
+        ["Kiwi", "1 medium", 69, "Produce", 42, 0.8, 10, 0.4],
+        ["Cherries", "1 cup", 138, "Produce", 87, 1.5, 22, 0.3],
+        ["Grapefruit", "1/2 medium", 123, "Produce", 52, 0.9, 13, 0.2],
+        ["Medjool Dates", "2 dates", 48, "Produce", 133, 0.9, 36, 0.1],
+        ["Raisins", "1/4 cup", 40, "Produce", 120, 1.2, 32, 0.2],
+        ["Broccoli Florets", "1 cup", 91, "Produce", 31, 2.6, 6, 0.3],
+        ["Baby Spinach", "2 cups", 60, "Produce", 14, 1.7, 2.2, 0.2],
+        ["Romaine Lettuce", "2 cups", 94, "Produce", 16, 1.2, 3.1, 0.3],
+        ["Mixed Salad Greens", "2 cups", 60, "Produce", 15, 1.5, 2.5, 0.2],
+        ["Kale (Raw)", "1 cup", 67, "Produce", 33, 2.9, 6, 0.6],
+        ["Green Beans", "1 cup", 125, "Produce", 38, 2.2, 9, 0.2],
+        ["Asparagus", "6 spears", 90, "Produce", 20, 2.2, 3.7, 0.1],
+        ["Brussels Sprouts", "1 cup", 88, "Produce", 38, 3, 8, 0.3],
+        ["Cauliflower", "1 cup", 107, "Produce", 27, 2.1, 5.3, 0.3],
+        ["Riced Cauliflower", "1 cup", 85, "Produce", 20, 2, 4, 0],
+        ["Zucchini", "1 medium", 196, "Produce", 33, 2.4, 6.1, 0.6],
+        ["Bell Pepper (Red/Yellow)", "1 medium", 119, "Produce", 37, 1.2, 7.2, 0.4],
+        ["Baby Carrots", "10 carrots", 85, "Produce", 35, 0.6, 8, 0.1],
+        ["Cucumber", "1 cup sliced", 104, "Produce", 16, 0.7, 3.8, 0.1],
+        ["Celery", "2 stalks", 80, "Produce", 12, 0.6, 2.4, 0.1],
+        ["Cherry Tomatoes", "1 cup", 149, "Produce", 27, 1.3, 5.8, 0.3],
+        ["Roma Tomato", "1 medium", 62, "Produce", 11, 0.6, 2.4, 0.1],
+        ["Yellow Onion", "1/2 cup chopped", 80, "Produce", 32, 0.9, 7.5, 0.1],
+        ["Mushrooms (Sliced)", "1 cup", 70, "Produce", 15, 2.2, 2.3, 0.2],
+        ["Cabbage (Shredded)", "1 cup", 70, "Produce", 18, 0.9, 4.1, 0.1],
+        ["Pickles (Dill Spears)", "2 spears", 60, "Produce", 10, 0, 2, 0],
+        // Dairy
+        ["Whole Milk", "1 cup", 244, "Dairy", 150, 8, 12, 8],
+        ["2% Reduced Fat Milk", "1 cup", 244, "Dairy", 122, 8, 12, 5],
+        ["1% Low Fat Milk", "1 cup", 244, "Dairy", 102, 8, 12, 2.4],
+        ["Skim / Fat-Free Milk", "1 cup", 244, "Dairy", 83, 8.3, 12, 0.2],
+        ["Fairlife 2% Ultra-Filtered Milk", "1 cup", 240, "Dairy", 120, 13, 6, 4.5],
+        ["Fairlife Fat-Free Milk", "1 cup", 240, "Dairy", 80, 13, 6, 0],
+        ["Fairlife Chocolate Milk", "1 cup", 240, "Dairy", 140, 13, 13, 4.5],
+        ["Unsweetened Almond Milk", "1 cup", 240, "Dairy", 30, 1, 1, 2.5],
+        ["Oat Milk (Original)", "1 cup", 240, "Dairy", 120, 3, 16, 5],
+        ["Soy Milk (Unsweetened)", "1 cup", 240, "Dairy", 80, 7, 4, 4],
+        ["Greek Yogurt 2% (Plain)", "3/4 cup", 170, "Dairy", 120, 17, 6, 3.5],
+        ["Oikos Triple Zero Greek Yogurt", "1 cup", 150, "Dairy", 90, 15, 7, 0],
+        ["Oikos Pro Yogurt (20g)", "1 cup", 150, "Dairy", 140, 20, 8, 3],
+        ["Chobani Zero Sugar Yogurt", "1 cup", 150, "Dairy", 60, 11, 5, 0],
+        ["Low-Fat Cottage Cheese (2%)", "1/2 cup", 113, "Dairy", 90, 13, 4, 2.5],
+        ["Fat-Free Cottage Cheese", "1/2 cup", 113, "Dairy", 80, 14, 5, 0],
+        ["Good Culture 2% Cottage Cheese", "1/2 cup", 110, "Dairy", 80, 14, 3, 2.5],
+        ["Cheddar Cheese (Shredded)", "1 oz", 28, "Dairy", 115, 7, 1, 9.5],
+        ["Mozzarella (Part-Skim Shredded)", "1 oz", 28, "Dairy", 80, 7, 1, 5],
+        ["String Cheese (Light Mozzarella)", "1 stick", 28, "Dairy", 60, 7, 1, 2.5],
+        ["Babybel Light Cheese", "1 wheel", 20, "Dairy", 50, 6, 0, 3],
+        ["Laughing Cow Light Wedge", "1 wedge", 19, "Dairy", 25, 2, 1, 1.5],
+        ["American Cheese Slice", "1 slice", 21, "Dairy", 70, 3.5, 2, 5],
+        ["Swiss Cheese Slice", "1 slice", 28, "Dairy", 110, 8, 1, 8],
+        ["Provolone Cheese Slice", "1 slice", 28, "Dairy", 100, 7, 1, 7.5],
+        ["Pepper Jack Cheese", "1 oz", 28, "Dairy", 110, 6, 1, 9],
+        ["Parmesan Cheese (Grated)", "2 tbsp", 10, "Dairy", 40, 4, 0, 3],
+        ["Feta Cheese (Crumbled)", "1 oz", 28, "Dairy", 75, 4, 1, 6],
+        ["Cream Cheese (Regular)", "2 tbsp", 28, "Dairy", 100, 2, 2, 9],
+        ["Cream Cheese (1/3 Less Fat)", "2 tbsp", 28, "Dairy", 70, 2, 2, 6],
+        ["Sour Cream (Regular)", "2 tbsp", 30, "Dairy", 60, 1, 1, 5],
+        ["Sour Cream (Light)", "2 tbsp", 30, "Dairy", 40, 1, 2, 2.5],
+        ["Half & Half", "2 tbsp", 30, "Dairy", 40, 1, 1, 3],
+        ["Heavy Whipping Cream", "1 tbsp", 15, "Dairy", 50, 0, 0.4, 5.5],
+        // Fats
+        ["Extra Virgin Olive Oil", "1 tbsp", 14, "Fats", 120, 0, 0, 14],
+        ["Avocado Oil", "1 tbsp", 14, "Fats", 120, 0, 0, 14],
+        ["Coconut Oil", "1 tbsp", 14, "Fats", 120, 0, 0, 14],
+        ["Butter (Salted/Unsalted)", "1 tbsp", 14, "Fats", 100, 0, 0, 11.5],
+        ["Light Butter / Margarine", "1 tbsp", 14, "Fats", 50, 0, 0, 5.5],
+        ["Almonds (Raw/Roasted)", "1 oz (23 nuts)", 28, "Fats", 164, 6, 6, 14],
+        ["Walnuts", "1 oz", 28, "Fats", 185, 4.3, 3.9, 18.5],
+        ["Cashews", "1 oz", 28, "Fats", 157, 5.2, 8.6, 12.4],
+        ["Peanuts (Dry Roasted)", "1 oz", 28, "Fats", 166, 6.7, 6, 14],
+        ["Pistachios (Shelled)", "1 oz", 28, "Fats", 159, 6, 8, 13],
+        ["Pecans", "1 oz", 28, "Fats", 196, 2.6, 3.9, 20.4],
+        ["Mixed Nuts", "1 oz", 28, "Fats", 170, 5, 6, 15],
+        ["Almond Butter", "2 tbsp", 32, "Fats", 196, 6.7, 6, 17.8],
+        ["PB2 Powdered Peanut Butter", "2 tbsp", 13, "Fats", 60, 6, 5, 1.5],
+        ["Chia Seeds", "2 tbsp", 28, "Fats", 138, 4.7, 12, 8.7],
+        ["Ground Flaxseed", "2 tbsp", 14, "Fats", 75, 2.6, 4, 6],
+        ["Sunflower Seeds", "1 oz", 28, "Fats", 165, 5.5, 6.8, 14],
+        ["Pumpkin Seeds (Pepitas)", "1 oz", 28, "Fats", 158, 8.5, 4.2, 13.9],
+        ["Guacamole", "2 tbsp", 30, "Fats", 50, 0.5, 3, 4.5],
+        ["Hummus (Classic)", "2 tbsp", 30, "Fats", 70, 2, 4, 5],
+        ["Basil Pesto", "2 tbsp", 30, "Fats", 140, 2, 2, 14],
+        ["Black Olives", "10 olives", 38, "Fats", 45, 0.3, 2.4, 4],
+        // Snacks
+        ["Air-Popped Popcorn", "3 cups", 24, "Snacks", 93, 3, 19, 1.1],
+        ["SkinnyPop Popcorn", "3.75 cups", 28, "Snacks", 150, 2, 15, 10],
+        ["Smartfood White Cheddar Popcorn", "2.5 cups", 28, "Snacks", 160, 3, 13, 10],
+        ["Quest Protein Chips", "1 bag", 32, "Snacks", 140, 19, 4, 5],
+        ["Lay's Classic Potato Chips", "1 oz (15 chips)", 28, "Snacks", 160, 2, 15, 10],
+        ["Baked Lay's Potato Chips", "1 oz", 28, "Snacks", 120, 2, 23, 2],
+        ["Doritos Nacho Cheese", "1 oz (12 chips)", 28, "Snacks", 150, 2, 18, 8],
+        ["Tortilla Chips (Tostitos)", "1 oz (7 chips)", 28, "Snacks", 140, 2, 19, 7],
+        ["Pretzels (Mini Twists)", "1 oz", 28, "Snacks", 110, 3, 23, 1],
+        ["Goldfish Crackers", "55 pieces", 30, "Snacks", 140, 3, 20, 5],
+        ["Cheez-Its", "27 crackers", 30, "Snacks", 150, 3, 17, 8],
+        ["Triscuit Crackers", "6 crackers", 28, "Snacks", 120, 3, 20, 3.5],
+        ["Wheat Thins", "16 crackers", 31, "Snacks", 140, 2, 22, 5],
+        ["Ritz Crackers", "5 crackers", 16, "Snacks", 80, 1, 10, 4.5],
+        ["Saltine Crackers", "5 crackers", 15, "Snacks", 60, 1, 11, 1.5],
+        ["Graham Crackers", "2 full sheets", 28, "Snacks", 130, 2, 24, 3],
+        ["Oreos (Original)", "3 cookies", 34, "Snacks", 160, 1, 25, 7],
+        ["Chocolate Chip Cookie (Medium)", "1 cookie", 35, "Snacks", 170, 2, 23, 8],
+        ["Dark Chocolate (70% Cacao)", "1 oz", 28, "Snacks", 170, 2.2, 13, 12],
+        ["Milk Chocolate Bar", "1 oz", 28, "Snacks", 150, 2, 17, 8.5],
+        ["Reese's Peanut Butter Cups", "2 cups", 42, "Snacks", 210, 5, 24, 13],
+        ["Nature Valley Crunchy Granola Bar", "2 bars", 42, "Snacks", 190, 3, 29, 7],
+        ["KIND Dark Chocolate Nuts Bar", "1 bar", 40, "Snacks", 180, 6, 16, 15],
+        ["Trail Mix (Classic)", "1/4 cup", 35, "Snacks", 170, 5, 16, 11],
+        ["Halo Top Vanilla Ice Cream", "2/3 cup", 86, "Snacks", 100, 6, 20, 3],
+        ["Yasso Frozen Greek Yogurt Bar", "1 bar", 65, "Snacks", 100, 5, 18, 1.5],
+        ["Vanilla Ice Cream (Regular)", "2/3 cup", 90, "Snacks", 210, 3.5, 24, 11],
+        ["Popsicle (Sugar-Free)", "1 pop", 52, "Snacks", 15, 0, 4, 0],
+        ["Applesauce (Unsweetened)", "1 cup (4 oz)", 113, "Snacks", 50, 0, 13, 0],
+        ["Trail Mix / Fruit Snacks Pouch", "1 pouch", 22, "Snacks", 80, 0, 19, 0],
+        ["Brownie (2-inch square)", "1 piece", 56, "Snacks", 240, 3, 35, 10],
+        ["Glazed Donut", "1 donut", 50, "Snacks", 240, 3, 28, 13],
+        ["Blueberry Muffin (Medium)", "1 muffin", 113, "Snacks", 380, 6, 56, 15],
+        ["Cheese Pizza Slice (14\" Pie)", "1 slice", 107, "Snacks", 285, 12, 36, 10],
+        ["Pepperoni Pizza Slice", "1 slice", 113, "Snacks", 315, 14, 35, 13],
+        // Drinks
+        ["Black Coffee", "1 cup", 240, "Drinks", 2, 0, 0, 0],
+        ["Unsweetened Iced Tea", "1 cup", 240, "Drinks", 0, 0, 0, 0],
+        ["Latte (2% Milk, 12 oz)", "12 oz", 355, "Drinks", 150, 10, 15, 5],
+        ["Iced Coffee w/ Cream & Sugar", "16 oz", 473, "Drinks", 140, 2, 22, 5],
+        ["Coca-Cola (Regular)", "12 oz can", 355, "Drinks", 140, 0, 39, 0],
+        ["Diet Coke / Coke Zero", "12 oz can", 355, "Drinks", 0, 0, 0, 0],
+        ["Sprite / Ginger Ale", "12 oz can", 355, "Drinks", 140, 0, 38, 0],
+        ["Orange Juice", "1 cup", 248, "Drinks", 112, 1.7, 26, 0.5],
+        ["Apple Juice", "1 cup", 248, "Drinks", 114, 0.2, 28, 0.3],
+        ["Gatorade (Regular)", "12 oz", 355, "Drinks", 80, 0, 21, 0],
+        ["Gatorade Zero", "20 oz", 591, "Drinks", 5, 0, 1, 0],
+        ["Liquid I.V. Hydration Packet", "1 packet", 16, "Drinks", 45, 0, 11, 0],
+        ["Monster Energy Zero Ultra", "16 oz can", 473, "Drinks", 10, 0, 6, 0],
+        ["Celsius Energy Drink", "12 oz can", 355, "Drinks", 10, 0, 2, 0],
+        ["Red Bull (Regular)", "8.4 oz can", 250, "Drinks", 110, 1, 28, 0],
+        ["Red Bull Sugarfree", "8.4 oz can", 250, "Drinks", 10, 0, 3, 0],
+        ["Sparkling Water / LaCroix", "12 oz can", 355, "Drinks", 0, 0, 0, 0],
+        ["Coconut Water", "1 cup", 240, "Drinks", 45, 0, 11, 0],
+        ["Sweet Tea", "16 oz", 473, "Drinks", 140, 0, 36, 0],
+        ["Lemonade", "1 cup", 248, "Drinks", 100, 0, 26, 0],
+        ["Light Beer (12 oz)", "12 oz", 355, "Drinks", 100, 1, 5, 0],
+        ["Regular Beer / IPA (12 oz)", "12 oz", 355, "Drinks", 170, 1.5, 15, 0],
+        ["Hard Seltzer (White Claw)", "12 oz", 355, "Drinks", 100, 0, 2, 0],
+        ["Red or White Wine", "5 oz glass", 148, "Drinks", 125, 0, 4, 0],
+        ["Vodka / Tequila / Whiskey", "1.5 oz shot", 44, "Drinks", 97, 0, 0, 0],
+        // Condiments
+        ["Ketchup", "1 tbsp", 17, "Condiments", 20, 0, 5, 0],
+        ["Sugar-Free Ketchup", "1 tbsp", 17, "Condiments", 5, 0, 1, 0],
+        ["Yellow or Dijon Mustard", "1 tbsp", 15, "Condiments", 10, 0.5, 1, 0.5],
+        ["Mayonnaise (Regular)", "1 tbsp", 14, "Condiments", 100, 0, 0, 11],
+        ["Light Mayonnaise", "1 tbsp", 15, "Condiments", 35, 0, 1, 3.5],
+        ["Ranch Dressing (Regular)", "2 tbsp", 30, "Condiments", 130, 0, 2, 13],
+        ["Light Ranch / Bolthouse Ranch", "2 tbsp", 30, "Condiments", 50, 1, 2, 4],
+        ["Italian Dressing", "2 tbsp", 30, "Condiments", 70, 0, 3, 6],
+        ["Balsamic Vinaigrette", "2 tbsp", 30, "Condiments", 90, 0, 5, 7],
+        ["Caesar Dressing", "2 tbsp", 30, "Condiments", 150, 1, 1, 16],
+        ["BBQ Sauce (Regular)", "2 tbsp", 36, "Condiments", 70, 0, 17, 0],
+        ["G Hughes Sugar-Free BBQ Sauce", "2 tbsp", 30, "Condiments", 10, 0, 2, 0],
+        ["Buffalo / Hot Sauce", "1 tbsp", 15, "Condiments", 0, 0, 0, 0],
+        ["Sriracha", "1 tsp", 5, "Condiments", 5, 0, 1, 0],
+        ["Salsa (Chunky / Pico)", "2 tbsp", 32, "Condiments", 10, 0, 2, 0],
+        ["Marinara / Pasta Sauce", "1/2 cup", 125, "Condiments", 70, 2, 11, 2],
+        ["Alfredo Sauce", "1/4 cup", 60, "Condiments", 100, 2, 3, 9],
+        ["Soy Sauce", "1 tbsp", 15, "Condiments", 10, 1, 1, 0],
+        ["Teriyaki Sauce", "1 tbsp", 18, "Condiments", 25, 1, 5, 0],
+        ["Honey", "1 tbsp", 21, "Condiments", 64, 0, 17, 0],
+        ["Maple Syrup (Pure)", "2 tbsp", 30, "Condiments", 110, 0, 27, 0],
+        ["Sugar-Free Pancake Syrup", "2 tbsp", 30, "Condiments", 10, 0, 3, 0],
+        ["Strawberry Jam / Jelly", "1 tbsp", 20, "Condiments", 50, 0, 13, 0],
+        ["White Sugar", "1 tbsp", 12, "Condiments", 48, 0, 12, 0],
+        ["Coffee Creamer (Flavored)", "1 tbsp", 15, "Condiments", 35, 0, 5, 1.5],
+        ["Coffee Creamer (Zero Sugar)", "1 tbsp", 15, "Condiments", 15, 0, 1, 1],
+        ["Chick-fil-A Sauce", "1 packet", 28, "Condiments", 140, 0, 7, 13]
+      ].map(([name, serving, baseGrams, category, cal, p, c, f], idx) => ({
+        id: `fd_ext_${idx}`, name, serving, baseGrams, category, cal, p, c, f
+      }))
     ];
 
     let state = {
@@ -1634,11 +2130,38 @@
       foodLogConfigs: {},
       seenStapleTip: false,
       customMeals: [],
+      savedFoods: [],
       theme: "dark"
     };
 
     function getTodayStr() {
       return new Date().toISOString().slice(0, 10);
+    }
+
+    function isMetric() {
+      return state.profile && state.profile.units === "metric";
+    }
+
+    function fmtWeight(lbs) {
+      const n = Number(lbs) || 0;
+      if (isMetric()) return `${(n * 0.453592).toFixed(1)} kg`;
+      return `${n.toFixed(1)} lbs`;
+    }
+
+    function formatPortionForUnit(text) {
+      if (!isMetric() || !text) return String(text || "");
+      return String(text).replace(/(\d+(?:\/\d+)?(?:\.\d+)?)\s*(oz|cups?|tbsp|tsp|lbs?)\b/gi, (m, numStr, unit) => {
+        const val = numStr.includes("/")
+          ? (() => { const [n, d] = numStr.split("/"); return (parseFloat(n) || 0) / (parseFloat(d) || 1); })()
+          : (parseFloat(numStr) || 0);
+        const u = unit.toLowerCase();
+        if (u === "oz") return `${Math.max(5, Math.round((val * 28.3495) / 5) * 5)} g`;
+        if (u.startsWith("cup")) return `${Math.max(10, Math.round((val * 240) / 10) * 10)} ml`;
+        if (u === "tbsp") return `${Math.max(5, Math.round((val * 15) / 5) * 5)} ml`;
+        if (u === "tsp") return `${Math.max(1, Math.round(val * 5))} ml`;
+        if (u.startsWith("lb")) return `${(val * 0.453592).toFixed(1)} kg`;
+        return m;
+      });
     }
 
     function getYesterdayStr() {
@@ -1747,19 +2270,6 @@
       return meal.items.every(i => state.staples.includes(i));
     }
 
-    function syncStaplesWithDietAndExclusions() {
-      state.staples = (state.staples || []).filter(isStapleAllowed);
-    }
-
-    function respectsExclusions(tags = []) {
-      return !(tags || []).some(t => (state.exclusions || []).includes(t));
-    }
-
-    function matchesUserStaples(meal) {
-      if (!meal || !meal.items || !state.staples || state.staples.length === 0) return true;
-      return meal.items.some(i => state.staples.includes(i));
-    }
-
     function scalePortionText(text, mult) {
       const toFriendlyFraction = (val) => {
         if (val <= 0) return "0";
@@ -1860,8 +2370,7 @@
         if (state.eatenSlots && state.eatenSlots[slot]) return;
         const valid = (HOME_MEALS[slot] || []).filter(m => respectsExclusions(m.tags));
         const exactPool = valid.filter(m => matchesUserStaples(m));
-        const partialPool = valid.filter(m => (m.items || []).some(i => (state.staples || []).includes(i)));
-        const pool = exactPool.length > 0 ? exactPool : (partialPool.length > 0 ? partialPool : valid);
+        const pool = exactPool.length > 0 ? exactPool : valid;
         const pick = pool[0] || HOME_MEALS[slot][0];
         if (pick) state.activeMeals[slot] = { ...pick, baseId: pick.id };
       });
@@ -2031,7 +2540,7 @@
                     ${meal.isCustom ? `<span class="text-[9px] font-bold uppercase px-1.5 py-0.5 rounded bg-violet-500/20 text-violet-300 border border-violet-500/40">Custom</span>` : ""}
                   </div>
                   <h3 class="text-sm font-extrabold text-white leading-snug ${eaten ? "line-through opacity-75" : ""}">${meal.name}</h3>
-                  <p class="text-[11px] text-slate-400 mt-0.5">${meal.portion}</p>
+                  <p class="text-[11px] text-slate-400 mt-0.5">${formatPortionForUnit(meal.portion)}</p>
                 </div>
               </div>
               <div class="flex flex-col gap-1 shrink-0">
@@ -2081,8 +2590,12 @@
       setVal("profSex", state.profile.sex);
       setVal("profAge", state.profile.age);
       setVal("profUnits", state.profile.units);
+      const totalH = Number(state.profile.heightIn) || 70;
+      setVal("profHeightFt", Math.floor(totalH / 12));
+      setVal("profHeightIn", totalH % 12);
       setVal("profActivity", state.profile.activity);
       setVal("profDietStyle", state.profile.dietStyle);
+      setVal("profUsdaKey", state.usdaApiKey || "");
       setVal("profGeminiKey", state.geminiApiKey || "");
     }
 
@@ -2410,7 +2923,7 @@
 
       const r = getCheckInReadiness();
 
-      if (trendEl) trendEl.textContent = latest ? `${latest.trend.toFixed(1)} lbs` : `${state.profile.weight} lbs`;
+      if (trendEl) trendEl.textContent = latest ? fmtWeight(latest.trend) : fmtWeight(state.profile.weight);
       if (tdeeEl) tdeeEl.textContent = r.ready ? `${state.adaptiveTDEE || state.targets.cal} kcal` : (state.adaptiveTDEE ? `${state.adaptiveTDEE} kcal` : "Learning...");
       if (badgeEl) {
         badgeEl.textContent = state.adaptiveTDEE ? "Adaptive TDEE" : "Est. TDEE";
@@ -2868,9 +3381,13 @@
       const latestEl = document.getElementById("graphStatLatest");
       const trendStatEl = document.getElementById("graphStatTrend");
       const changeEl = document.getElementById("graphStatChange");
-      if (latestEl) latestEl.textContent = `${last.raw.toFixed(1)} lbs`;
-      if (trendStatEl) trendStatEl.textContent = `${last.trend.toFixed(1)} lbs`;
-      if (changeEl) changeEl.textContent = `${diff > 0 ? "+" : ""}${diff} lbs`;
+      if (latestEl) latestEl.textContent = fmtWeight(last.raw);
+      if (trendStatEl) trendStatEl.textContent = fmtWeight(last.trend);
+      if (changeEl) {
+        const diffNum = Number(diff);
+        const diffDisp = isMetric() ? `${(diffNum * 0.453592).toFixed(1)} kg` : `${diffNum.toFixed(1)} lbs`;
+        changeEl.textContent = `${diffNum > 0 ? "+" : ""}${diffDisp}`;
+      }
 
       const list = document.getElementById("weightHistoryList");
       if (list) {
@@ -2878,8 +3395,8 @@
           <div class="flex items-center justify-between bg-slate-900/70 border border-slate-800 rounded-xl px-3 py-2 text-xs">
             <span class="font-semibold text-slate-300">${d.date}</span>
             <div class="flex items-center gap-3">
-              <span class="text-slate-400">Scale: <strong class="text-white">${d.raw.toFixed(1)}</strong></span>
-              <span class="text-violet-300">Trend: <strong>${d.trend.toFixed(1)}</strong></span>
+              <span class="text-slate-400">Scale: <strong class="text-white">${fmtWeight(d.raw)}</strong></span>
+              <span class="text-violet-300">Trend: <strong>${fmtWeight(d.trend)}</strong></span>
             </div>
           </div>
         `).join("");
@@ -3175,29 +3692,269 @@
 
     window.setFoodCategory = function(cat) {
       state.foodCategoryFilter = cat || "All";
+      foodDbLimit = 40;
+      renderFoodDatabase();
+    };
+    let foodDbLimit = 40;
+
+    function getAllTrackableFoods() {
+      return [...(state.savedFoods || []), ...FOOD_DATABASE, ...(state.usdaResults || [])];
+    }
+
+    window.showMoreFoods = function() {
+      foodDbLimit += 40;
       renderFoodDatabase();
     };
 
-    let activeRecipeSlot = null;
-    let activeRecipeMultiplier = 1;
-
-    window.setRecipeMultiplier = function(mult, fromInput = false) {
-      const m = Math.max(1, Math.min(50, Number(mult) || 1));
-      activeRecipeMultiplier = m;
-      document.querySelectorAll(".recipe-mult-btn").forEach(btn => {
-        const active = Number(btn.dataset.mult) === m;
-        btn.className = active
-          ? "recipe-mult-btn px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-emerald-500 text-slate-950 transition"
-          : "recipe-mult-btn px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-400 hover:text-white transition";
-      });
-      if (!fromInput) {
-        const inputEl = document.getElementById("recipeServingsInput");
-        if (inputEl) inputEl.value = m;
-      }
-      if (activeRecipeSlot) {
-        renderRecipeModalContent(activeRecipeSlot, m);
-      }
+    window.deleteSavedFood = function(foodId) {
+      state.savedFoods = (state.savedFoods || []).filter(f => f.id !== foodId);
+      saveState();
+      renderFoodDatabase();
+      showToast("Removed from Saved Foods");
     };
+
+    window.updateFoodLogUnit = function(itemId, newUnit) {
+      const item = getAllTrackableFoods().find(x => x.id === itemId);
+      if (!item) return;
+      const cfg = getFoodLogConfig(item);
+      const baseGrams = Math.max(1, Number(item.baseGrams) || 100);
+      cfg.unit = newUnit;
+      cfg.amount = newUnit === "g"
+        ? Math.round(baseGrams)
+        : newUnit === "oz"
+          ? Math.round((baseGrams / 28.3495) * 10) / 10
+          : 1;
+      renderFoodDatabase();
+    };
+
+    window.logDatabaseFood = function(itemId) {
+      const item = getAllTrackableFoods().find(x => x.id === itemId);
+      if (!item) return;
+      const cfg = getFoodLogConfig(item);
+      const m = computeFoodMacros(item, cfg);
+      const label = cfg.unit === "g" ? `${cfg.amount}g` : cfg.unit === "oz" ? `${cfg.amount} oz` : `${cfg.amount}× ${item.serving}`;
+      window.logRescueOrder({
+        chain: item.isSavedFood ? "Saved Food" : (item.category || "Food"),
+        orderName: `${item.name} (${label})`,
+        tweak: label,
+        cal: m.cal,
+        p: m.p,
+        c: m.c,
+        f: m.f
+      });
+    };
+
+    function renderFoodDatabase() {
+      const clearBtn = document.getElementById("btnClearFoodSearch");
+      if (clearBtn) clearBtn.classList.toggle("hidden", !(state.foodSearchQuery || "").trim());
+
+      const pills = document.getElementById("foodCategoryPills");
+      if (pills) {
+        const favCount = (state.favorites || []).length;
+        const savedCount = (state.savedFoods || []).length;
+        const customCount = (state.customMeals || []).length;
+        const favPill = `<button type="button" onclick="toggleFavoritesFilter()" class="px-2.5 py-1 rounded-lg text-[10px] font-bold border transition ${
+          state.showOnlyFavorites ? "bg-amber-400 text-slate-950 border-amber-300" : "bg-slate-900 text-amber-300 border-amber-500/35 hover:border-amber-400"
+        }">★ Favorites (${favCount})</button>`;
+        const savedPill = `<button type="button" onclick="state.showOnlyFavorites=false; setFoodCategory('Saved Foods')" class="px-2.5 py-1 rounded-lg text-[10px] font-bold border transition ${
+          !state.showOnlyFavorites && state.foodCategoryFilter === "Saved Foods" ? "bg-sky-400 text-slate-950 border-sky-300" : "bg-slate-900 text-sky-300 border-sky-500/35 hover:border-sky-400"
+        }">Saved Foods (${savedCount})</button>`;
+        const customPill = `<button type="button" onclick="state.showOnlyFavorites=false; setFoodCategory('Custom Meals')" class="px-2.5 py-1 rounded-lg text-[10px] font-bold border transition ${
+          !state.showOnlyFavorites && state.foodCategoryFilter === "Custom Meals" ? "bg-violet-500 text-slate-950 border-violet-400" : "bg-slate-900 text-violet-300 border-violet-500/35 hover:border-violet-400"
+        }">Custom Meals (${customCount})</button>`;
+        pills.innerHTML = favPill + savedPill + customPill + FOOD_CATEGORIES.map(cat => {
+          const active = !state.showOnlyFavorites && state.foodCategoryFilter === cat;
+          return `<button type="button" onclick="state.showOnlyFavorites=false; setFoodCategory('${cat}')" class="px-2.5 py-1 rounded-lg text-[10px] font-bold border transition ${
+            active ? "bg-emerald-500 text-slate-950 border-emerald-400" : "bg-slate-900 text-slate-400 border-slate-700"
+          }">${cat}</button>`;
+        }).join("");
+      }
+
+      if (state.showOnlyFavorites) {
+        const container = document.getElementById("foodDbResults");
+        if (!container) return;
+        const favs = state.favorites || [];
+        container.innerHTML = favs.length === 0
+          ? `<p class="text-xs text-slate-400 text-center py-4">No favorites saved yet. Tap ☆ on any food or Drive-Thru order to save it for 1-tap logging.</p>`
+          : favs.map(item => {
+              const payload = JSON.stringify({
+                chain: item.chain || "Favorite",
+                orderName: item.name,
+                tweak: "",
+                cal: item.cal, p: item.p, c: item.c, f: item.f
+              }).replace(/'/g, "&#39;");
+              const favPayload = JSON.stringify(item).replace(/'/g, "&#39;");
+              return `
+                <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-2.5 flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-2 min-w-0">
+                    <button type="button" onclick='toggleFavoriteItem(${favPayload})' class="shrink-0 text-base leading-none text-amber-400 transition active:scale-90">★</button>
+                    <div onclick='openFoodDetailModal(${JSON.stringify({ name: item.name, serving: item.chain || "Favorite", category: item.chain || "Favorite", cal: item.cal, p: item.p, c: item.c, f: item.f }).replace(/'/g, "&#39;")})' class="min-w-0 flex-1 cursor-pointer">
+                      <p class="text-xs font-bold text-white truncate hover:text-emerald-300 transition">${item.name}</p>
+                      <p class="text-[10px] text-slate-400">${item.chain || "Favorite"} • ${item.cal} cal • ${item.p}g P • ${item.c}g C • ${item.f}g F</p>
+                    </div>
+                  </div>
+                  <button type="button" onclick='logRescueOrder(${payload})' class="shrink-0 px-2.5 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-[10px] font-extrabold">+ Log</button>
+                </div>
+              `;
+            }).join("");
+        return;
+      }
+
+      const container = document.getElementById("foodDbResults");
+      if (!container) return;
+      const q = (state.foodSearchQuery || "").trim().toLowerCase();
+      const qWords = q ? q.split(/\s+/) : [];
+      const matchesQuery = (text) => !qWords.length || qWords.every(w => String(text || "").toLowerCase().includes(w));
+      const cat = state.foodCategoryFilter || "All";
+
+      if (cat === "Custom Meals") {
+        let customs = (state.customMeals || []).filter(m => matchesQuery(m.name));
+        container.innerHTML = customs.length === 0
+          ? `<p class="text-xs text-slate-400 text-center py-4">No custom meals yet. Tap <strong class="text-emerald-300">🍳 Create a Meal</strong> above to build your first one!</p>`
+          : customs.map(m => {
+              const slotLabel = m.slot === "Any" ? "All Slots" : (m.slot || "Meal");
+              const payload = JSON.stringify({
+                chain: "Custom Meal",
+                orderName: m.name,
+                tweak: m.portion,
+                cal: m.cal, p: m.p, c: m.c, f: m.f
+              }).replace(/'/g, "&#39;");
+              const favItem = {
+                id: `fav_cm_${m.id}`,
+                name: m.name,
+                chain: "Custom Meal",
+                cal: m.cal, p: m.p, c: m.c, f: m.f
+              };
+              const isFav = (state.favorites || []).some(x => x.id === favItem.id);
+              const favPayload = JSON.stringify(favItem).replace(/'/g, "&#39;");
+              return `
+                <div class="bg-slate-900/80 border border-violet-500/35 rounded-xl p-2.5 flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-2 min-w-0">
+                    <button type="button" onclick='toggleFavoriteItem(${favPayload})' class="shrink-0 text-base leading-none transition active:scale-90 ${isFav ? "text-amber-400" : "text-slate-600 hover:text-amber-300"}" title="Save to Favorites">
+                      ${isFav ? "★" : "☆"}
+                    </button>
+                    <div onclick='openFoodDetailModal(${JSON.stringify({ name: m.name, serving: m.portion || slotLabel, category: "Custom Meal", cal: m.cal, p: m.p, c: m.c, f: m.f }).replace(/'/g, "&#39;")})' class="min-w-0 flex-1 cursor-pointer">
+                      <div class="flex items-center gap-1.5 flex-wrap">
+                        <p class="text-xs font-bold text-white truncate hover:text-emerald-300 transition">${m.name}</p>
+                        <span class="text-[9px] font-bold uppercase px-1.5 py-0.5 rounded bg-violet-500/20 text-violet-300 border border-violet-500/40">${slotLabel}</span>
+                      </div>
+                      <p class="text-[10px] text-slate-400 truncate">${m.portion || ""} • ${m.cal} cal • ${m.p}g P • ${m.c}g C • ${m.f}g F</p>
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-1.5 shrink-0">
+                    <button type="button" onclick="editCustomMeal('${m.id}')" class="px-2 py-1 rounded-lg bg-violet-500/15 hover:bg-violet-500/25 text-violet-300 border border-violet-500/30 text-[10px] font-bold transition" title="Edit custom meal">Edit</button>
+                    <button type="button" onclick="deleteCustomMeal('${m.id}')" class="px-2 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 text-[10px] font-bold transition" title="Delete custom meal">Del</button>
+                    <button type="button" onclick='logRescueOrder(${payload})' class="px-2.5 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-[10px] font-extrabold">+ Log</button>
+                  </div>
+                </div>
+              `;
+            }).join("");
+        return;
+      }
+
+      // Build personalized meals list from HOME_MEALS matching the user's Opening Questions
+      const personalizedMeals = [];
+      ["Breakfast", "Lunch", "Dinner", "Snack"].forEach(slot => {
+        const valid = (HOME_MEALS[slot] || []).filter(m => respectsExclusions(m.tags));
+        const staplePool = valid.filter(m => matchesUserStaples(m));
+        const pool = staplePool.length > 0 ? staplePool : valid;
+        pool.forEach(m => {
+          personalizedMeals.push({
+            id: `meal_${m.id}`,
+            name: m.name,
+            serving: `${slot} • ${m.portion}`,
+            category: "Meals",
+            cal: m.cal,
+            p: m.p,
+            c: m.c,
+            f: m.f,
+            isMeal: true
+          });
+        });
+      });
+
+      let items;
+      if (cat === "Saved Foods") {
+        items = [...(state.savedFoods || [])];
+      } else if (cat === "Meals") {
+        items = personalizedMeals;
+      } else {
+        items = [...(state.savedFoods || []), ...FOOD_DATABASE, ...(state.usdaResults || []), ...(cat === "All" ? personalizedMeals : [])];
+        if (cat !== "All") items = items.filter(x => x.category === cat);
+      }
+      if (q) items = items.filter(x => matchesQuery(`${x.name} ${x.category || ""}`));
+
+      if (items.length === 0) {
+        container.innerHTML = cat === "Saved Foods"
+          ? `<p class="text-xs text-slate-400 text-center py-4">No saved foods yet. Add a food in <strong class="text-emerald-300">Custom Quick-Add</strong> below with <strong>Save to Saved Foods</strong> checked!</p>`
+          : `<p class="text-xs text-slate-400 text-center py-4">No foods match your search. Try <strong class="text-emerald-300">USDA Search</strong> or <strong class="text-emerald-300">Custom Quick-Add</strong> below.</p>`;
+        return;
+      }
+
+      const visible = items.slice(0, foodDbLimit);
+      const remaining = items.length - visible.length;
+
+      container.innerHTML = visible.map(item => {
+            const favItem = {
+              id: `fav_${item.id}`,
+              name: item.name,
+              chain: item.isSavedFood ? "Saved Food" : (item.isMeal ? "My Meals" : (item.category || "Food")),
+              cal: item.cal,
+              p: item.p,
+              c: item.c,
+              f: item.f
+            };
+            const isFav = (state.favorites || []).some(x => x.id === favItem.id);
+            const favPayload = JSON.stringify(favItem).replace(/'/g, "&#39;");
+            const logPayload = JSON.stringify({
+              chain: favItem.chain,
+              orderName: item.name,
+              tweak: item.serving,
+              cal: item.cal, p: item.p, c: item.c, f: item.f
+            }).replace(/'/g, "&#39;");
+            const cfg = !item.isMeal ? getFoodLogConfig(item) : null;
+            const liveMacros = !item.isMeal ? computeFoodMacros(item, cfg) : { cal: item.cal, p: item.p, c: item.c, f: item.f };
+            return `
+            <div class="bg-slate-900/80 border ${item.isSavedFood ? "border-sky-500/35" : "border-slate-800"} rounded-xl p-2.5 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2 min-w-0">
+                  <button type="button" onclick='toggleFavoriteItem(${favPayload})' class="shrink-0 text-base leading-none transition active:scale-90 ${isFav ? "text-amber-400" : "text-slate-600 hover:text-amber-300"}" title="Save to Favorites">
+                    ${isFav ? "★" : "☆"}
+                  </button>
+                  <div onclick='openFoodDetailModal(${JSON.stringify({ name: item.name, serving: item.serving, category: item.isSavedFood ? "Saved Food" : (item.isMeal ? "My Meals" : (item.category || "Food")), cal: liveMacros.cal, p: liveMacros.p, c: liveMacros.c, f: liveMacros.f }).replace(/'/g, "&#39;")})' class="min-w-0 flex-1 cursor-pointer">
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                      <p class="text-xs font-bold text-white truncate hover:text-emerald-300 transition">${item.name}</p>
+                      ${item.isSavedFood ? `<span class="text-[9px] font-bold uppercase px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-300 border border-sky-500/40">Saved</span>` : ""}
+                    </div>
+                    <p class="text-[10px] text-slate-400 truncate">${item.serving} • ${liveMacros.cal} cal • ${liveMacros.p}g P • ${liveMacros.c}g C • ${liveMacros.f}g F</p>
+                  </div>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  ${item.isSavedFood ? `<button type="button" onclick="deleteSavedFood('${item.id}')" class="px-2 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 text-[10px] font-bold transition" title="Delete saved food">Del</button>` : ""}
+                  <button type="button" onclick='${item.isMeal ? `logRescueOrder(${logPayload})` : `logDatabaseFood("${item.id}")`}' class="px-2.5 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-[10px] font-extrabold">+ Log</button>
+                </div>
+              </div>
+              ${!item.isMeal ? `
+              <div class="flex items-center justify-between gap-2 pl-6 pt-1 border-t border-slate-800/70">
+                <span class="text-[10px] text-slate-500 font-semibold">Serving</span>
+                <div class="flex items-center gap-1.5">
+                  <input type="number" min="0.1" step="0.1" value="${cfg.amount}" onchange="state.foodLogConfigs['${item.id}'].amount = Math.max(0.1, parseFloat(this.value) || 1); renderFoodDatabase();" class="w-16 bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-center text-[11px] font-bold text-white focus:outline-none focus:border-emerald-500" />
+                  <select onchange="updateFoodLogUnit('${item.id}', this.value)" class="bg-slate-950 border border-slate-700 rounded-lg px-1.5 py-1 text-[10px] font-bold text-slate-200 focus:outline-none focus:border-emerald-500">
+                    <option value="serving" ${cfg.unit === "serving" ? "selected" : ""}>serv</option>
+                    <option value="g" ${cfg.unit === "g" ? "selected" : ""}>g</option>
+                    <option value="oz" ${cfg.unit === "oz" ? "selected" : ""}>oz</option>
+                  </select>
+                </div>
+              </div>
+              ` : ""}
+            </div>
+          `;
+          }).join("") + (remaining > 0 ? `
+            <button type="button" onclick="showMoreFoods()" class="w-full py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-emerald-400 text-xs font-bold transition">
+              Show more (${remaining} more)
+            </button>
+          ` : "");
+    }
 
     window.shuffleUneatenMeals = function() {
       ["Breakfast", "Lunch", "Dinner", "Snack"].forEach(slot => {
@@ -3295,13 +4052,13 @@
       const stepList = document.getElementById("recipeSteps");
 
       if (details) {
-        ingList.innerHTML = details.ingredients.map(i => `<li class="flex items-start gap-2"><span class="text-emerald-400 font-bold">•</span><span>${mult === 1 ? i : scalePortionText(i, mult)}</span></li>`).join("");
+        ingList.innerHTML = details.ingredients.map(i => `<li class="flex items-start gap-2"><span class="text-emerald-400 font-bold">•</span><span>${formatPortionForUnit(mult === 1 ? i : scalePortionText(i, mult))}</span></li>`).join("");
         stepList.innerHTML = details.steps.map(s => `<li class="leading-relaxed">${s}</li>`).join("");
       } else if (baseId && String(baseId).startsWith("dt_")) {
-        ingList.innerHTML = `<li class="text-slate-300">${mult === 1 ? meal.portion : scalePortionText(meal.portion, mult)}</li>`;
+        ingList.innerHTML = `<li class="text-slate-300">${formatPortionForUnit(mult === 1 ? meal.portion : scalePortionText(meal.portion, mult))}</li>`;
         stepList.innerHTML = `<li>Order directly from the drive-thru menu—no cooking needed.</li>`;
       } else {
-        const scaledPortion = mult === 1 ? (meal.portion || "") : scalePortionText(meal.portion || "", mult);
+        const scaledPortion = formatPortionForUnit(mult === 1 ? (meal.portion || "") : scalePortionText(meal.portion || "", mult));
         const parts = scaledPortion.split("+").map(p => p.trim()).filter(Boolean);
         ingList.innerHTML = parts.map(p => `<li class="flex items-start gap-2"><span class="text-emerald-400 font-bold">•</span><span>${p}</span></li>`).join("");
         stepList.innerHTML = [
@@ -3311,6 +4068,27 @@
         ].map(s => `<li class="leading-relaxed">${s}</li>`).join("");
       }
     }
+
+    let activeRecipeSlot = null;
+    let activeRecipeMultiplier = 1;
+
+    window.setRecipeMultiplier = function(mult, fromInput = false) {
+      const m = Math.max(1, Math.min(50, Number(mult) || 1));
+      activeRecipeMultiplier = m;
+      document.querySelectorAll(".recipe-mult-btn").forEach(btn => {
+        const active = Number(btn.dataset.mult) === m;
+        btn.className = active
+          ? "recipe-mult-btn px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-emerald-500 text-slate-950 transition"
+          : "recipe-mult-btn px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-400 hover:text-white transition";
+      });
+      if (!fromInput) {
+        const inputEl = document.getElementById("recipeServingsInput");
+        if (inputEl) inputEl.value = m;
+      }
+      if (activeRecipeSlot) {
+        renderRecipeModalContent(activeRecipeSlot, m);
+      }
+    };
 
     window.openRecipeModal = function(slot) {
       const meal = state.activeMeals[slot];
@@ -3674,7 +4452,7 @@
         { id: "cm_oil", name: "Olive Oil", serving: "1 tbsp", cal: 120, p: 0, c: 0, f: 14 },
         { id: "cm_tort", name: "Flour Tortilla", serving: "1 medium", cal: 140, p: 4, c: 24, f: 3 }
       ];
-      return [...FOOD_DATABASE, ...quickExtras, ...(state.usdaResults || [])];
+      return [...(state.savedFoods || []), ...FOOD_DATABASE, ...quickExtras, ...(state.usdaResults || [])];
     }
 
     window.openCreateMealModal = function(mealToEdit = null) {
@@ -4148,6 +4926,66 @@
       profGeminiKeyInput.addEventListener("input", (e) => {
         state.geminiApiKey = (e.target.value || "").trim();
         saveState();
+      });
+    }
+    const profUsdaKeyInput = document.getElementById("profUsdaKey");
+    if (profUsdaKeyInput) {
+      profUsdaKeyInput.addEventListener("input", (e) => {
+        state.usdaApiKey = (e.target.value || "").trim();
+        saveState();
+      });
+    }
+    function handleProfileChange(reselectMeals = false) {
+      const goalEl = document.getElementById("profGoal");
+      const weightEl = document.getElementById("profWeight");
+      const sexEl = document.getElementById("profSex");
+      const ageEl = document.getElementById("profAge");
+      const unitsEl = document.getElementById("profUnits");
+      const htFtEl = document.getElementById("profHeightFt");
+      const htInEl = document.getElementById("profHeightIn");
+      const actEl = document.getElementById("profActivity");
+      const dietEl = document.getElementById("profDietStyle");
+
+      if (goalEl) state.profile.goal = goalEl.value;
+      if (weightEl) {
+        const w = parseFloat(weightEl.value);
+        if (!isNaN(w) && w >= 70 && w <= 500) state.profile.weight = w;
+      }
+      if (sexEl) state.profile.sex = sexEl.value;
+      if (unitsEl) {
+        const newUnits = unitsEl.value;
+        state.profile.units = newUnits;
+        state.waterUnit = newUnits === "metric" ? "L" : "oz";
+      }
+      if (htFtEl && htInEl) {
+        state.profile.heightIn = (Number(htFtEl.value) * 12) + (Number(htInEl.value) || 0);
+      }
+      if (actEl) state.profile.activity = actEl.value;
+      if (dietEl) state.profile.dietStyle = dietEl.value;
+
+      if (reselectMeals) {
+        applyDietLockedExclusions();
+        syncStaplesWithDietAndExclusions();
+        applyPersonalizedMeals();
+      }
+      calculateAutoTargets();
+      rebalanceMeals();
+      renderAll();
+    }
+    ["profGoal", "profWeight", "profSex", "profAge", "profUnits", "profHeightFt", "profHeightIn", "profActivity"].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener("change", () => handleProfileChange(false));
+    });
+    const profDietEl = document.getElementById("profDietStyle");
+    if (profDietEl) {
+      profDietEl.addEventListener("change", () => handleProfileChange(true));
+    }
+    const btnRerunOnboarding = document.getElementById("btnRerunOnboarding");
+    if (btnRerunOnboarding) {
+      btnRerunOnboarding.addEventListener("click", () => {
+        const panel = document.getElementById("setupPanel");
+        if (panel) panel.classList.add("hidden");
+        openOnboarding();
       });
     }
     const handleWeightLog = (inputId) => {
@@ -4926,46 +5764,6 @@
       });
     }
 
-    const onbBtnRandom = document.getElementById("onbBtnRandom");
-    if (onbBtnRandom) {
-      onbBtnRandom.addEventListener("click", () => {
-        const goals = ["lose2", "lose1.5", "lose1", "lose0.5", "maintain", "gain0.5", "gain1"];
-        const sexes = ["male", "female"];
-        const activities = ["sedentary", "light", "moderate", "high", "athlete"];
-        const diets = ["balanced", "lowcarb", "strictlowcarb", "vegetarian", "vegan"];
-        const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
-
-        state.profile.goal = pick(goals);
-        state.profile.sex = pick(sexes);
-        state.profile.age = Math.floor(Math.random() * 43) + 18; // 18–60
-        state.profile.weight = Math.floor(Math.random() * 141) + 120; // 120–260 lbs
-        state.profile.heightIn = Math.floor(Math.random() * 15) + 60; // 5'0"–6'2"
-        state.profile.activity = pick(activities);
-        state.profile.dietStyle = pick(diets);
-
-        state.exclusions = [];
-        applyDietLockedExclusions();
-
-        const packId = (state.profile.dietStyle === "vegetarian" || state.profile.dietStyle === "vegan")
-          ? state.profile.dietStyle
-          : pick(["lean", "nocook", "athlete"]);
-        const chosenPack = GROCERY_STARTER_PACKS.find(p => p.id === packId);
-        if (chosenPack) {
-          state.selectedStarterPack = chosenPack.id;
-          state.staples = [...chosenPack.items];
-        }
-        syncStaplesWithDietAndExclusions();
-
-        const shuffledChains = [...CHAIN_OPTIONS].sort(() => Math.random() - 0.5);
-        state.chains = shuffledChains.slice(0, Math.floor(Math.random() * 4) + 3);
-
-        calculateAutoTargets();
-        saveState();
-        renderOnboardingStep();
-        showToast("🎲 Randomized your profile!");
-      });
-    }
-
     document.getElementById("onbBtnNext").addEventListener("click", () => {
       if (state.onboardingStep === 1) {
         const ageInput = document.getElementById("onbAge");
@@ -5008,12 +5806,14 @@
       state.foodSearchQuery = "";
       state.usdaResults = [];
       state.usdaError = "";
+      foodDbLimit = 40;
       document.getElementById("foodSearchInput").value = "";
       renderFoodDatabase();
     });
 
     document.getElementById("foodSearchInput").addEventListener("input", (e) => {
       state.foodSearchQuery = e.target.value;
+      foodDbLimit = 40;
       renderFoodDatabase();
     });
 
